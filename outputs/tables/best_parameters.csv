@@ -1,0 +1,22 @@
+model,feature_set,model__alpha,max_depth,max_features,min_samples_leaf,learning_rate,n_estimators
+Ridge,A. All + last year's yield,100.0,,,,,
+Random Forest,A. All + last year's yield,,8.0,1.0,5.0,,
+Gradient Boosting,A. All + last year's yield,,2.0,,,0.03,100.0
+Ridge,"B. All, no last year's yield",100.0,,,,,
+Random Forest,"B. All, no last year's yield",,,0.5,3.0,,
+Gradient Boosting,"B. All, no last year's yield",,3.0,,,0.03,100.0
+Ridge,C. No climate,100.0,,,,,
+Random Forest,C. No climate,,3.0,0.5,5.0,,
+Gradient Boosting,C. No climate,,2.0,,,0.03,100.0
+Ridge,D. Climate only,100.0,,,,,
+Random Forest,D. Climate only,,8.0,0.5,3.0,,
+Gradient Boosting,D. Climate only,,3.0,,,0.03,100.0
+Ridge,E. All + district,100.0,,,,,
+Random Forest,E. All + district,,,1.0,1.0,,
+Gradient Boosting,E. All + district,,3.0,,,0.03,100.0
+Ridge,F. No climate + district,100.0,,,,,
+Random Forest,F. No climate + district,,,0.5,1.0,,
+Gradient Boosting,F. No climate + district,,3.0,,,0.1,100.0
+Ridge,G. Climate only + district,100.0,,,,,
+Random Forest,G. Climate only + district,,,0.5,1.0,,
+Gradient Boosting,G. Climate only + district,,3.0,,,0.03,300.0

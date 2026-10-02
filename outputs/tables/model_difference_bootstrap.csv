@@ -1,0 +1,5 @@
+question,model_1,model_2,rmse_model_1,rmse_model_2,difference,ci_low,ci_high,share_model_1_better,conclusion
+Does adding climate change the error?,Random Forest | E. All + district,Random Forest | F. No climate + district,286.226,248.097,38.129,6.221,81.316,0.002,real difference
+Does the best model beat the district average?,Random Forest | F. No climate + district,Baseline: district-season average,248.097,313.408,-65.311,-114.221,-18.557,1.0,real difference
+Does the best model beat 'same as last year'?,Random Forest | A. All + last year's yield,Baseline: same as last year,245.01,210.37,34.64,-20.895,103.06,0.172,could be luck
+Do separate season models change the error?,Random Forest | E. All + district | separate seasons,Random Forest | E. All + district,285.361,286.226,-0.865,-14.352,13.883,0.53,could be luck
