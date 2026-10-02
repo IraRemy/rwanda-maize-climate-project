@@ -1,0 +1,50 @@
+version,variable,effect,unit,p_value,n_rows
+1. Main model,rainy_days,54.879,kg/ha per SD,0.604,480
+1. Main model,max_dry_spell_days,-15.048,kg/ha per SD,0.579,480
+1. Main model,tmax_mean_c,-228.78,kg/ha per SD,0.534,480
+1. Main model,rain_flowering_mm,-2.491,kg/ha per SD,0.941,480
+1. Main model,dry_spell_flowering_days,-16.263,kg/ha per SD,0.427,480
+1. Main model,tmax_flowering_c,531.674,kg/ha per SD,0.001,480
+1. Main model,organic_fertilizer_pct_farmers,77.924,kg/ha per SD,0.212,480
+1. Main model,inorganic_fertilizer_pct_farmers,155.064,kg/ha per SD,0.003,480
+1. Main model,irrigation_pct_farmers,-50.911,kg/ha per SD,0.004,480
+1. Main model,log_harvested_area,-49.124,kg/ha per SD,0.485,480
+2. Without the 4 outlier rows,rainy_days,42.073,kg/ha per SD,0.689,476
+2. Without the 4 outlier rows,max_dry_spell_days,-15.3,kg/ha per SD,0.578,476
+2. Without the 4 outlier rows,tmax_mean_c,-151.663,kg/ha per SD,0.675,476
+2. Without the 4 outlier rows,rain_flowering_mm,-5.28,kg/ha per SD,0.875,476
+2. Without the 4 outlier rows,dry_spell_flowering_days,-5.817,kg/ha per SD,0.756,476
+2. Without the 4 outlier rows,tmax_flowering_c,481.599,kg/ha per SD,0.001,476
+2. Without the 4 outlier rows,organic_fertilizer_pct_farmers,82.616,kg/ha per SD,0.165,476
+2. Without the 4 outlier rows,inorganic_fertilizer_pct_farmers,157.261,kg/ha per SD,0.002,476
+2. Without the 4 outlier rows,irrigation_pct_farmers,-55.558,kg/ha per SD,0.002,476
+2. Without the 4 outlier rows,log_harvested_area,-40.652,kg/ha per SD,0.568,476
+"3. Without 2018 (measured plots, not farmers)",rainy_days,46.93,kg/ha per SD,0.62,420
+"3. Without 2018 (measured plots, not farmers)",max_dry_spell_days,-15.228,kg/ha per SD,0.557,420
+"3. Without 2018 (measured plots, not farmers)",tmax_mean_c,-326.731,kg/ha per SD,0.234,420
+"3. Without 2018 (measured plots, not farmers)",rain_flowering_mm,-7.736,kg/ha per SD,0.799,420
+"3. Without 2018 (measured plots, not farmers)",dry_spell_flowering_days,-23.366,kg/ha per SD,0.278,420
+"3. Without 2018 (measured plots, not farmers)",tmax_flowering_c,628.339,kg/ha per SD,0.0,420
+"3. Without 2018 (measured plots, not farmers)",organic_fertilizer_pct_farmers,80.783,kg/ha per SD,0.209,420
+"3. Without 2018 (measured plots, not farmers)",inorganic_fertilizer_pct_farmers,157.103,kg/ha per SD,0.005,420
+"3. Without 2018 (measured plots, not farmers)",irrigation_pct_farmers,-43.825,kg/ha per SD,0.017,420
+"3. Without 2018 (measured plots, not farmers)",log_harvested_area,-47.002,kg/ha per SD,0.503,420
+4. Log yield (effect in %),rainy_days,3.797,% per SD,0.63,480
+4. Log yield (effect in %),max_dry_spell_days,-2.263,% per SD,0.281,480
+4. Log yield (effect in %),tmax_mean_c,-12.395,% per SD,0.62,480
+4. Log yield (effect in %),rain_flowering_mm,0.456,% per SD,0.849,480
+4. Log yield (effect in %),dry_spell_flowering_days,-0.266,% per SD,0.861,480
+4. Log yield (effect in %),tmax_flowering_c,43.112,% per SD,0.006,480
+4. Log yield (effect in %),organic_fertilizer_pct_farmers,7.13,% per SD,0.142,480
+4. Log yield (effect in %),inorganic_fertilizer_pct_farmers,11.293,% per SD,0.004,480
+4. Log yield (effect in %),irrigation_pct_farmers,-3.394,% per SD,0.01,480
+4. Log yield (effect in %),log_harvested_area,-2.149,% per SD,0.636,480
+5. One temperature variable (no tmax_mean_c),rainy_days,65.239,kg/ha per SD,0.497,480
+5. One temperature variable (no tmax_mean_c),max_dry_spell_days,-13.3,kg/ha per SD,0.601,480
+5. One temperature variable (no tmax_mean_c),rain_flowering_mm,-6.737,kg/ha per SD,0.833,480
+5. One temperature variable (no tmax_mean_c),dry_spell_flowering_days,-15.452,kg/ha per SD,0.437,480
+5. One temperature variable (no tmax_mean_c),tmax_flowering_c,399.909,kg/ha per SD,0.03,480
+5. One temperature variable (no tmax_mean_c),organic_fertilizer_pct_farmers,71.514,kg/ha per SD,0.23,480
+5. One temperature variable (no tmax_mean_c),inorganic_fertilizer_pct_farmers,157.118,kg/ha per SD,0.003,480
+5. One temperature variable (no tmax_mean_c),irrigation_pct_farmers,-53.58,kg/ha per SD,0.001,480
+5. One temperature variable (no tmax_mean_c),log_harvested_area,-52.238,kg/ha per SD,0.439,480

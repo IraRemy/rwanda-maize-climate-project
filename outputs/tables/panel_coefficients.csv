@@ -1,0 +1,11 @@
+variable,coef_kg_ha_per_SD,std_error,ci_low,ci_high,p_value
+rainy_days,54.879,105.772,-152.43,262.188,0.604
+max_dry_spell_days,-15.048,27.114,-68.192,38.095,0.579
+tmax_mean_c,-228.78,367.853,-949.758,492.199,0.534
+rain_flowering_mm,-2.491,33.423,-67.998,63.016,0.941
+dry_spell_flowering_days,-16.263,20.469,-56.382,23.856,0.427
+tmax_flowering_c,531.674,155.668,226.571,836.778,0.001
+organic_fertilizer_pct_farmers,77.924,62.485,-44.546,200.393,0.212
+inorganic_fertilizer_pct_farmers,155.064,52.785,51.608,258.52,0.003
+irrigation_pct_farmers,-50.911,17.597,-85.401,-16.421,0.004
+log_harvested_area,-49.124,70.413,-187.13,88.883,0.485

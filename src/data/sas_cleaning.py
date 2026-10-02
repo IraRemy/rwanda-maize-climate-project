@@ -4,6 +4,7 @@ Stage 2: Clean the Rwanda SAS agricultural data.
 Reads the raw NISR Seasonal Agricultural Survey (SAS) Excel workbooks and builds
 one clean table with one row per district, year and season (A and B), containing:
     - maize yield (kg/ha)
+    - maize harvested area (ha)
     - % of farmers using organic fertilizer
     - % of farmers using inorganic fertilizer
     - % of farmers using irrigation
@@ -89,6 +90,21 @@ IRRIGATION_TABLES = {
     2025: {"A": "Table 64", "B": "Table 65"},
 }
 IRRIGATION_TABLES_2019 = {2019: {"A": "Table 48", "B": "Table 49"}}
+
+# Harvested area (ha) by crop and district; the maize column is used.
+# 2018 Appendix 5 is titled "Harvested area by crop type" with no season, but its
+# maize values are below Appendix 4 (Season A) and it follows the Appendix 1-3 pattern
+# (A, B, annual), so it is treated as Season B.
+HARVESTED_AREA_TABLES = {
+    2019: {"A": "Table 10", "B": "Table 11"},
+    2020: {"A": "Table 11", "B": "Table 12"},
+    2021: {"A": "Table 14", "B": "Table 15"},
+    2022: {"A": "Table 14", "B": "Table 15"},
+    2023: {"A": "Table 13", "B": "Table 14"},
+    2024: {"A": "Table 13", "B": "Table 14"},
+    2025: {"A": "Table 16", "B": "Table 17"},
+}
+HARVESTED_AREA_TABLES_2018 = {2018: {"A": "Appendix 4", "B": "Appendix 5"}}
 
 # 2018 puts Season A and B in the same sheet.
 # Note: 2018 measures % of PLOTS, while 2019+ measures % of FARMERS.
@@ -361,6 +377,15 @@ def extract_maize_yield():
     return pd.concat([yield_2019_on, yield_2018], ignore_index=True)
 
 
+def extract_harvested_area():
+    variable = "maize_harvested_area_ha"
+    area_2019_on = extract_variable(HARVESTED_AREA_TABLES, variable,
+                                    lambda df, season: read_simple_table(df, "Maize"))
+    area_2018 = extract_variable(HARVESTED_AREA_TABLES_2018, variable,
+                                 lambda df, season: read_wide_table(df, "Maize"))
+    return pd.concat([area_2019_on, area_2018], ignore_index=True)
+
+
 def read_2018_used(df, season):
     """2018 tables: 'Used' group with Season A / B / C columns below it."""
     return read_grouped_table(df, "used", f"season {season.lower()}")
@@ -400,9 +425,10 @@ def extract_farming_practices():
 # 8. MERGE AND QUALITY CHECKS
 # =============================================================================
 
-def merge_all(maize_yield, practices):
+def merge_all(maize_yield, practices, harvested_area):
     keys = ["district", "year", "season"]
-    data = pd.merge(maize_yield, practices, on=keys, how="outer")
+    data = pd.merge(maize_yield, harvested_area, on=keys, how="outer")
+    data = pd.merge(data, practices, on=keys, how="outer")
     data = data.sort_values(["year", "season", "district"]).reset_index(drop=True)
 
     assert not data.duplicated(subset=keys).any(), "Duplicate district-year-season rows found"
@@ -424,6 +450,7 @@ def quality_report(data):
             "maize_yield_max": maize.max(),
             "maize_yield_mean": round(maize.mean(), 1),
             "maize_yield_median": round(maize.median(), 1),
+            "harvested_area_missing": group["maize_harvested_area_ha"].isna().sum(),
             "organic_fert_missing": group["organic_fertilizer_pct_farmers"].isna().sum(),
             "inorganic_fert_missing": group["inorganic_fertilizer_pct_farmers"].isna().sum(),
             "irrigation_missing": group["irrigation_pct_farmers"].isna().sum(),
@@ -436,7 +463,7 @@ def quality_report(data):
 # 9. SAVE RESULTS
 # =============================================================================
 
-def save_outputs(maize_yield, practices, data, quality):
+def save_outputs(maize_yield, practices, harvested_area, data, quality):
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     name_mapping = (pd.DataFrame(NAME_PAIRS, columns=["raw_district_name", "standardized_district_name"])
@@ -447,6 +474,7 @@ def save_outputs(maize_yield, practices, data, quality):
     outputs = {
         "maize_yield_clean.csv": maize_yield,
         "farming_practices_clean.csv": practices,
+        "maize_harvested_area_clean.csv": harvested_area,
         "rwanda_sas_agricultural_clean.csv": data,
         "sas_extraction_log.csv": pd.DataFrame(LOG),
         "district_name_mapping.csv": name_mapping,
@@ -467,9 +495,10 @@ def main():
 
     maize_yield = extract_maize_yield()
     practices = extract_farming_practices()
-    data = merge_all(maize_yield, practices)
+    harvested_area = extract_harvested_area()
+    data = merge_all(maize_yield, practices, harvested_area)
     quality = quality_report(data)
-    save_outputs(maize_yield, practices, data, quality)
+    save_outputs(maize_yield, practices, harvested_area, data, quality)
 
     print("\nFinal dataset:", data.shape)
     print("Years:", sorted(data["year"].unique().tolist()))

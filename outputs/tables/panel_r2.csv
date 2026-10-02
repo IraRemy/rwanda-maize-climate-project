@@ -1,0 +1,5 @@
+model,R2,adjusted_R2
+Effects only (district + year-season),0.574,0.531
++ climate,0.593,0.546
++ farming practices and area,0.598,0.553
++ climate + farming practices,0.615,0.566

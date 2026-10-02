@@ -1,0 +1,156 @@
+feature_set,feature,coefficient_kg_ha
+A. All + last year's yield,log_harvested_area,43.909
+A. All + last year's yield,is_season_B,-25.207
+A. All + last year's yield,year_trend,-7.031
+A. All + last year's yield,yield_last_year,121.927
+A. All + last year's yield,organic_fertilizer_pct_farmers,-29.762
+A. All + last year's yield,inorganic_fertilizer_pct_farmers,32.745
+A. All + last year's yield,irrigation_pct_farmers,-17.717
+A. All + last year's yield,rainy_days,13.157
+A. All + last year's yield,max_dry_spell_days,-13.198
+A. All + last year's yield,tmax_mean_c,2.282
+A. All + last year's yield,rain_flowering_mm,1.664
+A. All + last year's yield,dry_spell_flowering_days,-30.194
+A. All + last year's yield,tmax_flowering_c,-0.055
+"B. All, no last year's yield",log_harvested_area,58.449
+"B. All, no last year's yield",is_season_B,-55.042
+"B. All, no last year's yield",year_trend,19.9
+"B. All, no last year's yield",organic_fertilizer_pct_farmers,-29.688
+"B. All, no last year's yield",inorganic_fertilizer_pct_farmers,54.445
+"B. All, no last year's yield",irrigation_pct_farmers,-20.973
+"B. All, no last year's yield",rainy_days,12.321
+"B. All, no last year's yield",max_dry_spell_days,-44.566
+"B. All, no last year's yield",tmax_mean_c,3.587
+"B. All, no last year's yield",rain_flowering_mm,10.288
+"B. All, no last year's yield",dry_spell_flowering_days,-14.496
+"B. All, no last year's yield",tmax_flowering_c,9.666
+C. No climate,log_harvested_area,64.28
+C. No climate,is_season_B,-92.259
+C. No climate,year_trend,12.245
+C. No climate,organic_fertilizer_pct_farmers,-28.337
+C. No climate,inorganic_fertilizer_pct_farmers,59.515
+C. No climate,irrigation_pct_farmers,-22.852
+D. Climate only,rainy_days,34.867
+D. Climate only,max_dry_spell_days,-49.748
+D. Climate only,tmax_mean_c,2.367
+D. Climate only,rain_flowering_mm,15.228
+D. Climate only,dry_spell_flowering_days,-12.729
+D. Climate only,tmax_flowering_c,9.646
+D. Climate only,is_season_B,-64.239
+D. Climate only,year_trend,29.196
+E. All + district,log_harvested_area,28.312
+E. All + district,is_season_B,-57.82
+E. All + district,year_trend,14.991
+E. All + district,organic_fertilizer_pct_farmers,1.825
+E. All + district,inorganic_fertilizer_pct_farmers,39.049
+E. All + district,irrigation_pct_farmers,-17.758
+E. All + district,rainy_days,17.44
+E. All + district,max_dry_spell_days,-45.689
+E. All + district,tmax_mean_c,13.264
+E. All + district,rain_flowering_mm,12.069
+E. All + district,dry_spell_flowering_days,-20.761
+E. All + district,tmax_flowering_c,19.041
+E. All + district,district_Bugesera,-8.711
+E. All + district,district_Burera,22.776
+E. All + district,district_Gakenke,-15.802
+E. All + district,district_Gasabo,-18.957
+E. All + district,district_Gatsibo,28.507
+E. All + district,district_Gicumbi,7.688
+E. All + district,district_Gisagara,16.275
+E. All + district,district_Huye,9.9
+E. All + district,district_Kamonyi,-14.159
+E. All + district,district_Karongi,4.494
+E. All + district,district_Kayonza,-9.3
+E. All + district,district_Kicukiro,-1.123
+E. All + district,district_Kirehe,34.933
+E. All + district,district_Muhanga,-22.976
+E. All + district,district_Musanze,29.465
+E. All + district,district_Ngoma,-14.27
+E. All + district,district_Ngororero,-40.417
+E. All + district,district_Nyabihu,-2.739
+E. All + district,district_Nyagatare,32.798
+E. All + district,district_Nyamagabe,-6.094
+E. All + district,district_Nyamasheke,-42.46
+E. All + district,district_Nyanza,14.739
+E. All + district,district_Nyarugenge,-19.36
+E. All + district,district_Nyaruguru,33.79
+E. All + district,district_Rubavu,44.811
+E. All + district,district_Ruhango,-23.38
+E. All + district,district_Rulindo,-6.047
+E. All + district,district_Rusizi,-22.944
+E. All + district,district_Rutsiro,2.395
+E. All + district,district_Rwamagana,-13.829
+F. No climate + district,log_harvested_area,43.435
+F. No climate + district,is_season_B,-100.33
+F. No climate + district,year_trend,8.86
+F. No climate + district,organic_fertilizer_pct_farmers,0.452
+F. No climate + district,inorganic_fertilizer_pct_farmers,37.12
+F. No climate + district,irrigation_pct_farmers,-17.45
+F. No climate + district,district_Bugesera,-8.301
+F. No climate + district,district_Burera,17.03
+F. No climate + district,district_Gakenke,-16.006
+F. No climate + district,district_Gasabo,-20.907
+F. No climate + district,district_Gatsibo,30.234
+F. No climate + district,district_Gicumbi,3.377
+F. No climate + district,district_Gisagara,18.7
+F. No climate + district,district_Huye,10.678
+F. No climate + district,district_Kamonyi,-18.244
+F. No climate + district,district_Karongi,6.83
+F. No climate + district,district_Kayonza,-8.971
+F. No climate + district,district_Kicukiro,0.309
+F. No climate + district,district_Kirehe,32.928
+F. No climate + district,district_Muhanga,-20.41
+F. No climate + district,district_Musanze,25.874
+F. No climate + district,district_Ngoma,-16.669
+F. No climate + district,district_Ngororero,-41.747
+F. No climate + district,district_Nyabihu,-5.917
+F. No climate + district,district_Nyagatare,32.245
+F. No climate + district,district_Nyamagabe,-3.836
+F. No climate + district,district_Nyamasheke,-36.44
+F. No climate + district,district_Nyanza,16.296
+F. No climate + district,district_Nyarugenge,-17.616
+F. No climate + district,district_Nyaruguru,35.922
+F. No climate + district,district_Rubavu,44.029
+F. No climate + district,district_Ruhango,-21.656
+F. No climate + district,district_Rulindo,-8.785
+F. No climate + district,district_Rusizi,-13.382
+F. No climate + district,district_Rutsiro,1.967
+F. No climate + district,district_Rwamagana,-17.531
+G. Climate only + district,rainy_days,25.753
+G. Climate only + district,max_dry_spell_days,-48.247
+G. Climate only + district,tmax_mean_c,8.255
+G. Climate only + district,rain_flowering_mm,22.87
+G. Climate only + district,dry_spell_flowering_days,-18.116
+G. Climate only + district,tmax_flowering_c,15.272
+G. Climate only + district,is_season_B,-65.065
+G. Climate only + district,year_trend,28.596
+G. Climate only + district,district_Bugesera,-7.922
+G. Climate only + district,district_Burera,27.333
+G. Climate only + district,district_Gakenke,-8.128
+G. Climate only + district,district_Gasabo,-22.947
+G. Climate only + district,district_Gatsibo,34.513
+G. Climate only + district,district_Gicumbi,7.368
+G. Climate only + district,district_Gisagara,13.31
+G. Climate only + district,district_Huye,0.585
+G. Climate only + district,district_Kamonyi,-19.974
+G. Climate only + district,district_Karongi,2.451
+G. Climate only + district,district_Kayonza,-6.879
+G. Climate only + district,district_Kicukiro,-5.558
+G. Climate only + district,district_Kirehe,38.574
+G. Climate only + district,district_Muhanga,-31.798
+G. Climate only + district,district_Musanze,34.49
+G. Climate only + district,district_Ngoma,-11.666
+G. Climate only + district,district_Ngororero,-37.913
+G. Climate only + district,district_Nyabihu,5.421
+G. Climate only + district,district_Nyagatare,43.503
+G. Climate only + district,district_Nyamagabe,-8.256
+G. Climate only + district,district_Nyamasheke,-40.19
+G. Climate only + district,district_Nyanza,8.993
+G. Climate only + district,district_Nyarugenge,-31.815
+G. Climate only + district,district_Nyaruguru,34.353
+G. Climate only + district,district_Rubavu,48.946
+G. Climate only + district,district_Ruhango,-32.367
+G. Climate only + district,district_Rulindo,-8.586
+G. Climate only + district,district_Rusizi,-21.519
+G. Climate only + district,district_Rutsiro,5.861
+G. Climate only + district,district_Rwamagana,-10.185
