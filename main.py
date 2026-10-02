@@ -1,0 +1,60 @@
+"""
+Run the whole project from raw data to figures with one command:
+
+    python main.py
+
+Or start from a later stage (earlier outputs must already exist), for example:
+
+    python main.py --start features      # skip the two cleaning stages
+    python main.py --start charts        # only redraw the figures
+
+Stages, in order:
+    sas         clean the NISR SAS agricultural tables         (src/data/sas_cleaning.py)
+    climate     clean CHIRPS + ERA5-Land and merge with SAS    (src/data/climate_cleaning.py)
+    features    clean the master table and build features      (src/features/build_features.py)
+    models      train and test the prediction models (~5 min)  (src/models/train_models.py)
+    rolling     check the result on test years 2020-2025       (src/models/rolling_check.py)
+    compare     bootstrap test of model differences            (src/models/compare_models.py)
+    panel       panel regression and robustness checks         (src/analysis/panel_regression.py)
+    charts      make all figures                               (src/visualization/make_charts.py)
+"""
+
+import argparse
+import time
+import warnings
+
+from src.analysis import panel_regression
+from src.data import climate_cleaning, sas_cleaning
+from src.features import build_features
+from src.models import compare_models, rolling_check, train_models
+from src.visualization import make_charts
+
+STAGES = {
+    "sas": sas_cleaning.main,
+    "climate": climate_cleaning.main,
+    "features": build_features.main,
+    "models": train_models.main,
+    "rolling": rolling_check.main,
+    "compare": compare_models.main,
+    "panel": panel_regression.main,
+    "charts": make_charts.main,
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Rwanda maize yield project pipeline")
+    parser.add_argument("--start", choices=STAGES, default="sas",
+                        help="stage to start from (default: sas, the first stage)")
+    start = parser.parse_args().start
+
+    warnings.filterwarnings("ignore")          # keep the output readable
+    names = list(STAGES)
+    for name in names[names.index(start):]:
+        print(f"\n{'=' * 70}\nSTAGE: {name}\n{'=' * 70}")
+        began = time.time()
+        STAGES[name]()
+        print(f"--> {name} finished in {time.time() - began:.0f} s")
+
+
+if __name__ == "__main__":
+    main()
