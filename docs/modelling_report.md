@@ -1,11 +1,65 @@
-# Modelling report: maize yield, climate and farming practices in Rwanda's districts
+# Implementation of a Reproducible Data Integration Pipeline for Machine Learning–Based Maize Yield Estimation in Rwanda
 
-Draft notes for the Methods, Results and Discussion chapters. Every number comes from
-`outputs/tables/` and every figure from `outputs/figures/`. Reproduce everything with:
+Project report: draft notes for the Methods, Results and Discussion chapters. Every number comes
+from `outputs/tables/` and every figure from `outputs/figures/`. Reproduce everything with:
 
 ```
 python main.py
 ```
+
+## 0. What the project contributes
+
+Maize yield data (NISR Seasonal Agricultural Survey) and climate data (CHIRPS, ERA5-Land) exist
+for Rwanda, but in very different forms. The survey is a set of yearly Excel workbooks whose
+table numbers and layouts change from year to year, and the climate data are daily grids.
+Before any yield model can be trained, these sources must be cleaned, matched to the same
+districts and seasons, and joined. If this is done by hand it cannot be checked or repeated.
+
+The project therefore has two parts:
+
+1. **A reproducible data integration pipeline** (sections 0.1-0.3) that rebuilds the
+   analysis-ready dataset from the original files with one command.
+2. **Machine-learning yield estimation** on that dataset (sections 1-3), which also shows what
+   the integrated data can and cannot explain.
+
+### 0.1 Pipeline design
+
+| Stage | What it does | Main checks |
+|---|---|---|
+| 0a. Climate extraction (`src/data/climate_extraction.py`, optional) | Averages daily CHIRPS rainfall and ERA5-Land temperature over the 30 GADM district polygons on Google Earth Engine | 30 districts, one row per district and day |
+| 0. Verify (`src/data/raw_manifest.py`) | Recomputes the SHA-256 checksum of every raw file and compares it with `data/raw_manifest.csv` | stops if a file is missing or changed |
+| 1. SAS cleaning (`src/data/sas_cleaning.py`) | Finds the maize yield, harvested area and farming-practice tables in the 2018-2025 workbooks; the 2015-2017 workbooks are checked and logged as having no district-level maize table, standardizes district names and text numbers | every year's file present; district names map to the 30 official districts; a data-quality report |
+| 2. Climate cleaning and merge (`src/data/climate_cleaning.py`) | Converts Kelvin to °C, assigns each day to Season A or B, summarizes each season, joins to the SAS table | one-to-one joins; every SAS district found in the climate data; incomplete seasons dropped |
+| 3. Features (`src/features/build_features.py`) | Builds flowering-stage climate, last year's yield, log area; fills or flags problem values | model-ready table with missing values only where expected |
+| 4-8. Models, checks, regression, figures | Use only the model-ready table | fixed random seeds |
+
+### 0.2 Integration problems the pipeline solves
+
+- **Changing survey layouts.** The table holding maize yield moves between years (for example Table 13
+  in 2019, Table 19 in 2025, an appendix in 2018), and 2018 puts both seasons in one sheet. The table
+  locations are listed in one place in the code, so each year's source can be checked.
+- **District names.** The workbooks spell districts in different ways and add footnote marks
+  (for example `Huye(1)`, `NYAGATARE`). One function maps all spellings to the 30 official names,
+  and province rows are removed.
+- **Missing values written as text.** Values such as `-` and `N/A` are read as missing, not as zero.
+- **Units and labels.** ERA5-Land temperatures arrive in Kelvin under `_c` column names and are
+  converted to °C.
+- **Different time steps.** Daily climate is turned into the survey's seasons: Season A of year Y
+  runs from September of Y-1 to February of Y, and Season B from March to June of Y.
+- **Result:** 164,370 district-days of climate and eight years of survey workbooks become one table of
+  480 district-seasons, with no duplicated or missing district, year or season.
+
+### 0.3 Reproducibility measures
+
+| Measure | How it is checked |
+|---|---|
+| One command (`python main.py`) runs every stage in order; `--start` reruns from any stage | same outputs every run |
+| Raw files are recorded with checksums in `data/raw_manifest.csv` (in git, while the data are not) | stage 0 stops on any difference |
+| The climate extraction is code, with a `--compare` option against the archived files | mean and largest difference per variable |
+| Exact package versions in `requirements.txt` | |
+| Fixed random seeds for Random Forest, Gradient Boosting, tuning and the bootstrap | |
+| Automatic tests (`python -m pytest`): cleaning functions, the raw-file manifest, the master and model-ready datasets | |
+| Result tables and figures are kept in git | after a rerun, `git diff outputs/tables` shows any change |
 
 ## 1. Data
 
@@ -100,15 +154,24 @@ Organic fertilizer is never significant.
 
 ## 4. Key messages for the presentation
 
-1. Yield is very persistent: last year's yield is the best single predictor, and no model clearly beat it.
-2. District identity explains much more than weather. Adding seasonal climate summaries made prediction
+1. The pipeline turns eight years of differently formatted survey workbooks and daily climate grids into one
+   checked dataset of 480 district-seasons, and the whole analysis reruns from the original files
+   with one command.
+2. Yield is very persistent: last year's yield is the best single predictor, and no model clearly beat it.
+3. District identity explains much more than weather. Adding seasonal climate summaries made prediction
    worse, and this was confirmed by the bootstrap and the rolling check.
-3. Within districts, inorganic fertilizer use is the clearest farming-practice association with yield:
+4. Within districts, inorganic fertilizer use is the clearest farming-practice association with yield:
    +155 kg/ha (+11%) per standard deviation, robust to every check.
-4. The 2024 Season A jump shows the limit of the data: something important changed that none of the
+5. The 2024 Season A jump shows the limit of the data: something important changed that none of the
    variables capture.
 
 ### Likely questions from the panel
+
+- *"What makes the pipeline reproducible?"* Every step from the original files to the figures is
+  code run by one command. The raw files are checked against recorded checksums before each run.
+  Package versions and random seeds are fixed, and automatic tests check each join.
+- *"Why not just download a ready-made dataset?"* None exists at district and season level for
+  Rwanda. Building it is the integration problem the project solves.
 
 - *"Why does your model not beat 'same as last year'?"* Yield persists strongly, and the test years
   include an unexplained national jump that no model trained on earlier years can foresee. The difference
@@ -122,6 +185,13 @@ Organic fertilizer is never significant.
   shocks. Richer districts may use more fertilizer and also farm better in other ways.
 
 ## 5. Limitations
+
+- **The climate extraction needs Google Earth Engine,** and the source datasets can be reprocessed
+  by their providers. The pipeline therefore starts from archived, checksummed exports. The
+  extraction script records the method; its district averaging may differ slightly from the
+  original export, which `--compare` measures.
+- **The raw data cannot be shared in git** (licensing and size), so a reader must download them;
+  the manifest shows whether they have the same files.
 
 - **Few data:** 480 rows, 30 districts, 8 years.
 - **Association is not cause.** Flowering Tmax and mean Tmax are collinear; read them together: in cool

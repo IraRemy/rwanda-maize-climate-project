@@ -1,13 +1,67 @@
-# Rwanda Maize Yield, Climate and Farming Practices
+# Implementation of a Reproducible Data Integration Pipeline for Machine Learning–Based Maize Yield Estimation in Rwanda
 
-Final-year data science project: how are climate and farming practices associated with
-maize yield in Rwanda's 30 districts, and how well can district yields be estimated?
+Final-year data science project.
 
-## Research objective
+The project builds a pipeline that turns three public data sources into one analysis-ready
+dataset for Rwanda's 30 districts, then uses that dataset to train and evaluate
+machine-learning models of maize yield. The sources are the NISR Seasonal Agricultural
+Survey, CHIRPS rainfall and ERA5-Land temperature. One command rebuilds the whole pipeline,
+from the original files to the final tables and figures.
 
-To analyze how climatic factors and selected farming practices are associated with
-variations in maize yield across Rwanda's districts, and to test how well machine-learning
-models can estimate district maize yield.
+## Aim and objectives
+
+**Aim:** to implement a reproducible pipeline that integrates agricultural survey and climate
+data, and to use it for machine-learning-based estimation of district maize yield in Rwanda.
+
+1. **Integrate** the survey tables, daily rainfall and daily temperature into one table with one
+   row per district, year and season, with automatic checks at every join.
+2. **Make it reproducible**, so anyone with the raw files gets the same dataset and results.
+   This uses one command, recorded raw-file checksums, pinned package versions, fixed random
+   seeds and automatic tests.
+3. **Estimate maize yield** with machine-learning models (Ridge, Random Forest, Gradient
+   Boosting) and evaluate them honestly against simple baselines on unseen years.
+4. **Interpret** the integrated data: which climate factors and farming practices are associated
+   with yield (panel regression).
+
+## The pipeline
+
+```
+NISR SAS tables (8 Excel workbooks) ───────────────► 1. clean SAS ──┐
+                                                                    ├─► 2. merge ─► 3. features ─► 4-6. ML models
+CHIRPS + ERA5-Land grids, GADM districts ─► 0a. extract ─► daily ───┘   (master      (model-ready   7. panel regression
+                                           (optional)      per district  dataset)     dataset)       8. figures
+
+Stage 0 checks every raw file against data/raw_manifest.csv before stage 1 starts.
+```
+
+| Stage | Script | Output |
+|---|---|---|
+| 0a. Extract daily district climate (optional, Google Earth Engine) | `src/data/climate_extraction.py` | `data/raw/climate/*.csv` |
+| 0. Verify raw files against recorded checksums | `src/data/raw_manifest.py` | stops the pipeline if a raw file is missing or changed |
+| 1. Clean SAS tables | `src/data/sas_cleaning.py` | `data/processed/rwanda_sas_agricultural_clean.csv` |
+| 2. Clean climate, merge with SAS | `src/data/climate_cleaning.py` | `data/processed/rwanda_maize_climate_final.csv` (master dataset) |
+| 3. Clean and build features | `src/features/build_features.py` | `data/processed/rwanda_maize_model_ready.csv` |
+| 4. Train and test models | `src/models/train_models.py` | `outputs/tables/model_comparison.csv`, ... |
+| 5. Rolling check 2020-2025 | `src/models/rolling_check.py` | `outputs/tables/rolling_check.csv` |
+| 6. Bootstrap model differences | `src/models/compare_models.py` | `outputs/tables/model_difference_bootstrap.csv` |
+| 7. Panel regression | `src/analysis/panel_regression.py` | `outputs/tables/panel_*.csv` |
+| 8. Figures and maps | `src/visualization/make_charts.py` | `outputs/figures/*.png` |
+
+Stage 0a needs a free Google Earth Engine account, so `main.py` starts at stage 0 from the
+exported files. The script still records exactly how those files were made, and its
+`--compare` option checks a new export against the files the results came from.
+
+### Reproducibility measures
+
+| Measure | Where |
+|---|---|
+| One command runs every stage in order | `main.py` |
+| Checksums of every raw file, verified before each run | `data/raw_manifest.csv`, `src/data/raw_manifest.py` |
+| Climate extraction written as code, not done by hand | `src/data/climate_extraction.py` |
+| Exact package versions | `requirements.txt` |
+| Fixed random seeds for every model and the bootstrap | `src/models/` |
+| Automatic checks of the cleaning functions, the joins and the final datasets | `tests/` |
+| Result tables and figures kept in git, so a rerun can be compared with them | `outputs/` |
 
 ## Data
 
@@ -17,7 +71,7 @@ models can estimate district maize yield.
 | Coverage | 30 districts × 8 years (2018-2025) × 2 seasons (A: Sep-Feb, B: Mar-Jun) = 480 rows |
 | Target | maize yield (kg/ha) |
 
-### Variables used in the model
+### Variables used in the models
 | Group | Variables | Source |
 |---|---|---|
 | Farming practices | % of farmers using organic fertilizer, inorganic fertilizer, irrigation | NISR SAS |
@@ -30,8 +84,10 @@ models can estimate district maize yield.
 | Folder | Data | Where to get it |
 |---|---|---|
 | `data/raw/agricultural/` | Seasonal Agricultural Survey (SAS) annual tables 2015-2025 (Excel) | National Institute of Statistics of Rwanda, https://www.statistics.gov.rw |
-| `data/raw/climate/` | daily rainfall (CHIRPS) and temperature (ERA5-Land) per district, 2011-2025 | CHIRPS: https://www.chc.ucsb.edu/data/chirps, ERA5-Land: https://cds.climate.copernicus.eu (daily values averaged per district) |
-| `data/raw/boundaries/` | district boundaries `gadm41_RWA_2.json` (maps only) | https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_RWA_2.json |
+| `data/raw/climate/` | daily rainfall (CHIRPS) and temperature (ERA5-Land) per district, 2011-2025 | made by `src/data/climate_extraction.py` from CHIRPS (https://www.chc.ucsb.edu/data/chirps) and ERA5-Land (https://cds.climate.copernicus.eu) on Google Earth Engine |
+| `data/raw/boundaries/` | district boundaries `gadm41_RWA_2.json` | https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_RWA_2.json |
+
+The exact files used are listed with their checksums in `data/raw_manifest.csv`.
 
 ## How to run
 
@@ -40,34 +96,43 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows
 pip install -r requirements.txt
 
-python main.py                  # run everything, raw data -> figures (about 10 minutes)
+python main.py                  # run everything, raw data -> figures (about 20 minutes)
 python main.py --start charts   # or start from a later stage
-python -m pytest                # automatic checks of the data
+python -m pytest                # automatic checks of the code and the data
 ```
 
-## Pipeline
+Optional, to rebuild the climate files from the original grids:
 
-| Stage | Script | Output |
-|---|---|---|
-| 1. Clean SAS tables | `src/data/sas_cleaning.py` | `data/processed/rwanda_sas_agricultural_clean.csv` |
-| 2. Clean climate, merge | `src/data/climate_cleaning.py` | `data/processed/rwanda_maize_climate_final.csv` (master dataset) |
-| 3. Clean and build features | `src/features/build_features.py` | `data/processed/rwanda_maize_model_ready.csv` |
-| 4. Train and test models | `src/models/train_models.py` | `outputs/tables/model_comparison.csv`, ... |
-| 5. Rolling check 2020-2025 | `src/models/rolling_check.py` | `outputs/tables/rolling_check.csv` |
-| 6. Bootstrap model differences | `src/models/compare_models.py` | `outputs/tables/model_difference_bootstrap.csv` |
-| 7. Panel regression | `src/analysis/panel_regression.py` | `outputs/tables/panel_*.csv` |
-| 8. Figures and maps | `src/visualization/make_charts.py` | `outputs/figures/*.png` |
+```
+pip install earthengine-api
+earthengine authenticate
+python -m src.data.climate_extraction --project YOUR-GEE-PROJECT
+python -m src.data.climate_extraction --compare FOLDER_WITH_DOWNLOADED_FILES
+```
+
+### Checking that the results reproduce
+
+After `python main.py`, the result tables are rewritten. If nothing changed, git shows no
+difference:
+
+```
+git diff --stat outputs/tables
+```
+
+If you deliberately add or replace raw data, record the new files with
+`python -m src.data.raw_manifest --write`.
 
 ## Project structure
 
 ```
 data/raw/            original data (not in git)
-data/processed/      cleaned datasets (not in git, rebuilt by main.py)
-src/                 code for each stage (see Pipeline)
+data/raw_manifest.csv  checksums of the original data (in git)
+data/processed/      cleaned and integrated datasets (not in git, rebuilt by main.py)
+src/                 code for each stage (see The pipeline)
 notebooks/           exploratory analysis notebook
 outputs/tables/      result tables
 outputs/figures/     figures for the thesis
-docs/                modelling report (methods, results, limitations)
+docs/                project report (pipeline, methods, results, limitations)
 tests/               automatic checks
 main.py              runs the whole pipeline
 ```
@@ -76,18 +141,36 @@ main.py              runs the whole pipeline
 
 See [docs/modelling_report.md](docs/modelling_report.md) for details.
 
-1. Yield is very persistent: the simple rule "same as last year" was not beaten by any model on 2024-2025.
-2. Knowing the district matters much more than the weather for estimating yield.
-3. Within districts (panel regression), a higher share of farmers using inorganic fertilizer goes with
-   higher yield. This result holds in all five robustness checks.
-4. Season A yields jumped by about 300 kg/ha in 2024 in 27 of 30 districts. The data do not explain this.
+**Pipeline**
+
+1. The pipeline integrates the 2018-2025 SAS workbooks, whose table layouts change every
+   year, and 164,370 district-days of rainfall and temperature, into one complete dataset of 480 district-seasons. No duplicate or
+   missing join keys remain.
+2. The whole analysis reruns from the original files with one command, and the raw inputs
+   are verified before every run.
+
+**Machine-learning yield estimation (test years 2024-2025)**
+
+3. The best model (Ridge, separate season models) estimates yield with an error of about
+   223 kg/ha (R² 0.75). It clearly beats the district average, but not the simple rule
+   "same as last year" (210 kg/ha). The difference between the two could be luck.
+4. Knowing the district matters much more than the weather. Adding seasonal climate
+   summaries made the models slightly worse. A rolling check over 2020-2025 confirms this.
+
+**Interpretation**
+
+5. Within districts (panel regression), a higher share of farmers using inorganic fertilizer
+   goes with higher yield. This result holds in all five robustness checks.
+6. Season A yields jumped by about 300 kg/ha in 2024 in 27 of 30 districts. The data do not
+   explain this.
 
 ## Future improvements
 
 - More SAS variables: improved seed use, pesticide use, pure vs mixed cropping, erosion control.
 - District elevation and soil properties.
+- Finer climate data, such as satellite vegetation indices, matched to maize-growing areas.
 - Contact NISR about the 2024 Season A change.
 
 ## Tools
 
-Python, pandas, NumPy, scikit-learn, statsmodels, Matplotlib, Jupyter, pytest.
+Python, pandas, NumPy, scikit-learn, statsmodels, Matplotlib, Jupyter, pytest, Google Earth Engine.

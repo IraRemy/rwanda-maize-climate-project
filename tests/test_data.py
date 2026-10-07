@@ -88,3 +88,37 @@ def test_lag_is_previous_year_of_same_district_and_season():
     for district, year, season in [("Bugesera", 2020, "A"), ("Musanze", 2025, "B")]:
         assert np.isclose(data.loc[(district, year, season), "yield_last_year"],
                           data.loc[(district, year - 1, season), "maize_yield_kg_ha"])
+
+
+# ---------------------------------------------------------------------------
+# 4. Reproducibility: raw-file manifest
+# ---------------------------------------------------------------------------
+
+def test_manifest_detects_a_changed_file(tmp_path, monkeypatch):
+    from src.data import raw_manifest
+
+    raw = tmp_path / "raw"
+    (raw / "climate").mkdir(parents=True)
+    data_file = raw / "climate" / "rain.csv"
+    data_file.write_text("district,date,rain_mm\nHuye,2020-01-01,3.5\n")
+    monkeypatch.setattr(raw_manifest, "RAW_DIR", raw)
+    monkeypatch.setattr(raw_manifest, "MANIFEST_FILE", tmp_path / "manifest.csv")
+
+    raw_manifest.write_manifest()
+    assert raw_manifest.verify_manifest()                      # unchanged file passes
+
+    data_file.write_text("district,date,rain_mm\nHuye,2020-01-01,9.9\n")
+    with pytest.raises(AssertionError, match="changed: climate/rain.csv"):
+        raw_manifest.verify_manifest()
+
+    data_file.unlink()
+    with pytest.raises(AssertionError, match="missing: climate/rain.csv"):
+        raw_manifest.verify_manifest()
+
+
+def test_raw_files_match_manifest():
+    from src.data import raw_manifest
+
+    if not any(raw_manifest.RAW_DIR.rglob("*.csv")):
+        pytest.skip("raw data not found - see README, Data sources")
+    assert raw_manifest.verify_manifest()

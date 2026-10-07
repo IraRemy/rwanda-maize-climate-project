@@ -9,3 +9,6 @@ statsmodels==0.15.0    # panel regression
 matplotlib==3.11.1     # figures and maps
 pytest==9.1.1          # automatic checks (tests/)
 jupyter==1.1.1         # exploratory notebook (notebooks/)
+
+# Optional, only for src/data/climate_extraction.py (rebuild climate files on Google Earth Engine):
+# pip install earthengine-api
