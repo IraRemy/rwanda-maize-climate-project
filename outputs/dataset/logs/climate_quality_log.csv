@@ -1,0 +1,8 @@
+source,check,count
+chirps,duplicate district-days dropped,0
+era5land,duplicate district-days dropped,0
+chirps,negative rain set to missing,0
+era5land,impossible temperature set to missing,0
+chirps,missing rain days,0
+era5land,missing temperature days,0
+merge,SAS rows without a complete climate season,0

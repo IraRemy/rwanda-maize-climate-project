@@ -1,0 +1,9 @@
+variable,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025
+inorganic_fertilizer_pct_farmers,not extracted,not extracted,not extracted,not extracted,yes,yes,yes,yes,yes,yes,yes
+inorganic_fertilizer_pct_plots,not extracted,not extracted,not extracted,yes,yes,yes,yes,yes,yes,yes,yes
+irrigation_pct_farmers,not extracted,not extracted,not extracted,yes,yes,yes,yes,yes,yes,yes,yes
+irrigation_pct_plots,not extracted,not extracted,not extracted,not extracted,yes,not extracted,not extracted,not extracted,not extracted,not extracted,not extracted
+maize_harvested_area_ha,not extracted,not extracted,not extracted,yes,yes,yes,yes,yes,yes,yes,yes
+maize_yield_kg_ha,no,no,no,yes,yes,yes,yes,yes,yes,yes,yes
+organic_fertilizer_pct_farmers,not extracted,not extracted,not extracted,not extracted,yes,yes,yes,yes,yes,yes,yes
+organic_fertilizer_pct_plots,not extracted,not extracted,not extracted,yes,yes,yes,yes,yes,yes,yes,yes

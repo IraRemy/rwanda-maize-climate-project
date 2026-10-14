@@ -1,0 +1,24 @@
+check,result,detail
+raw files match recorded checksums,PASS,data/raw_manifest.csv
+every SAS table 2018-2025 extracted,PASS,110 tables read; 0 not OK
+"every unmatched raw name is a total, region or title",PASS,13 non-district labels
+"one row per district, year and season",PASS,480 rows
+"30 districts, years 2018-2025, seasons A and B",PASS,
+yield present for every row (never imputed),PASS,
+yield within 300-5000 kg/ha,PASS,"min 497, max 3054"
+harvested area present and above 0,PASS,
+organic_fertilizer_pct_plots within 0-100,PASS,480 values
+inorganic_fertilizer_pct_plots within 0-100,PASS,480 values
+irrigation_pct_farmers within 0-100,PASS,480 values
+organic_fertilizer_pct_farmers within 0-100,PASS,420 values
+inorganic_fertilizer_pct_farmers within 0-100,PASS,420 values
+irrigation_pct_plots within 0-100,PASS,60 values
+organic_fertilizer_pct_plots complete (no imputation needed),PASS,
+inorganic_fertilizer_pct_plots complete (no imputation needed),PASS,
+irrigation_pct_farmers complete (no imputation needed),PASS,
+2019 Yes/No cells repaired and logged,PASS,"13 cells, see logs/sas_value_repairs.csv"
+no missing or duplicate climate days,PASS,
+"every 2018-2025 climate season complete (A 181-182 days, B 122 days)",PASS,480 district-seasons
+every SAS row has climate,PASS,
+Tmin below Tmax in every season,PASS,
+model-ready data: only yield_last_year has gaps (2018 rows),PASS,60 rows without last year's yield

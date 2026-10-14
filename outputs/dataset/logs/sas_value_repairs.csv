@@ -1,0 +1,14 @@
+year,season,variable,district,source_file,source_sheet,raw_yes_cell,raw_no_cell,repaired_value,rule
+2019,A,organic_fertilizer_pct_farmers,Gakenke,SAS 2019 _Annual report _Tables.xlsx,Table 34,-,15.4,84.6,100 - No
+2019,A,irrigation_pct_farmers,Rutsiro,SAS 2019 _Annual report _Tables.xlsx,Table 48,-,100.0,0.0,genuine zero (No = 100)
+2019,A,irrigation_pct_farmers,Rubavu,SAS 2019 _Annual report _Tables.xlsx,Table 48,-,100.0,0.0,genuine zero (No = 100)
+2019,A,irrigation_pct_farmers,Nyabihu,SAS 2019 _Annual report _Tables.xlsx,Table 48,-,100.0,0.0,genuine zero (No = 100)
+2019,A,irrigation_pct_farmers,Burera,SAS 2019 _Annual report _Tables.xlsx,Table 48,-,100.0,0.0,genuine zero (No = 100)
+2019,B,irrigation_pct_farmers,Rubavu,SAS 2019 _Annual report _Tables.xlsx,Table 49,-,100.0,0.0,genuine zero (No = 100)
+2019,B,irrigation_pct_farmers,Ngororero,SAS 2019 _Annual report _Tables.xlsx,Table 49,-,100.0,0.0,genuine zero (No = 100)
+2019,A,irrigation_pct_plots,Rutsiro,SAS 2019 _Annual report _Tables.xlsx,Table 48,-,100.0,0.0,genuine zero (No = 100)
+2019,A,irrigation_pct_plots,Rubavu,SAS 2019 _Annual report _Tables.xlsx,Table 48,-,100.0,0.0,genuine zero (No = 100)
+2019,A,irrigation_pct_plots,Nyabihu,SAS 2019 _Annual report _Tables.xlsx,Table 48,-,100.0,0.0,genuine zero (No = 100)
+2019,A,irrigation_pct_plots,Burera,SAS 2019 _Annual report _Tables.xlsx,Table 48,-,100.0,0.0,genuine zero (No = 100)
+2019,B,irrigation_pct_plots,Rubavu,SAS 2019 _Annual report _Tables.xlsx,Table 49,-,100.0,0.0,genuine zero (No = 100)
+2019,B,irrigation_pct_plots,Ngororero,SAS 2019 _Annual report _Tables.xlsx,Table 49,-,100.0,0.0,genuine zero (No = 100)

@@ -1,0 +1,27 @@
+column,description,unit,source,in_model,type,missing,min,max
+district,"District name, standardized to the 30 official districts",-,SAS / GADM 4.1,False,text,0,,
+year,Agricultural year. Season A of year Y runs Sep (Y-1) - Feb Y,year,-,False,number,0,2018,2025
+season,"SAS season: A = Sep-Feb, B = Mar-Jun (Season C not used)",A/B,-,False,text,0,,
+maize_yield_kg_ha,Average maize yield (target variable). Never imputed,kg/ha,NISR SAS district yield tables,False,number,0,496.78,3054.0
+maize_harvested_area_ha,Maize harvested area,ha,NISR SAS harvested area tables,False,number,0,113.05,32299.94
+organic_fertilizer_pct_farmers,Share of farmers who applied organic fertilizer. Not published for 2018 (left missing); jumps in 2023,% of farmers,NISR SAS fertilizer tables,False,number,60,19.5,99.2
+organic_fertilizer_pct_plots,Share of plots with organic fertilizer (Overall). Same definition 2018-2025; used by the models,% of plots,NISR SAS fertilizer tables,True,number,0,15.9,91.3
+inorganic_fertilizer_pct_farmers,Share of farmers who applied inorganic fertilizer. Not published for 2018 (left missing); jumps in 2023,% of farmers,NISR SAS fertilizer tables,False,number,60,6.3,88.22
+inorganic_fertilizer_pct_plots,Share of plots with inorganic fertilizer (Overall). Used by the models; 2025 level is much higher than 2024 in the source,% of plots,NISR SAS fertilizer tables,True,number,0,1.71,73.74
+irrigation_pct_farmers,Share of farmers who irrigated. 2018 table does not state its unit (flagged). 0 = nobody irrigated,% of farmers,NISR SAS irrigation / practice tables,True,number,0,0.0,40.18
+irrigation_pct_plots,Share of plots irrigated. Published for 2019 only; kept for the definition check,% of plots,NISR SAS 2019 Tables 48-49,False,number,420,0.0,11.1
+rain_total_mm,"Total season rainfall, district average",mm,CHIRPS daily,False,number,0,282.04,997.46
+rainy_days,Days with at least 1 mm of rain,days,CHIRPS daily,True,number,0,34,127
+rain_max_day_mm,Wettest day of the season,mm,CHIRPS daily,False,number,0,15.84,84.97
+tmax_mean_c,Mean daily maximum temperature,deg C,ERA5-Land daily (converted from Kelvin),True,number,0,19.36,26.88
+tmin_mean_c,Mean daily minimum temperature,deg C,ERA5-Land daily (converted from Kelvin),False,number,0,11.68,18.11
+tavg_mean_c,Mean of (Tmax + Tmin) / 2,deg C,ERA5-Land daily,False,number,0,15.52,22.39
+hot_days,Days with Tmax above 30 deg C,days,ERA5-Land daily,False,number,0,0,15
+max_dry_spell_days,Longest run of days with less than 1 mm of rain,days,CHIRPS daily,True,number,0,4,51
+log_harvested_area,Natural log of maize harvested area,log(ha),derived,True,number,0,4.73,10.38
+is_season_B,"1 for Season B, 0 for Season A",0/1,derived,True,number,0,0,1
+year_trend,Years since 2018,years,derived,True,number,0,0,7
+yield_last_year,"Yield of the same district and season one year earlier. Missing for 2018 (no 2017 district yield); those rows are left out, not imputed",kg/ha,derived,True,number,60,496.78,3054.0
+rain_flowering_mm,"Rainfall during flowering (Season A: Dec-Jan, Season B: May)",mm,"CHIRPS daily, derived",True,number,0,39.32,469.36
+dry_spell_flowering_days,Longest dry spell during flowering,days,"CHIRPS daily, derived",True,number,0,2,25
+tmax_flowering_c,Mean daily maximum temperature during flowering,deg C,"ERA5-Land daily, derived",True,number,0,18.84,26.98
