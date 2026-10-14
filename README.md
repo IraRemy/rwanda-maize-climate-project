@@ -179,7 +179,4 @@ See [docs/modelling_report.md](docs/modelling_report.md) for details.
 
 Python, pandas, NumPy, scikit-learn, statsmodels, Matplotlib, Jupyter, pytest, Google Earth Engine.
 
-## License
 
-The code is released under the MIT License (see [LICENSE](LICENSE)). The source data belong to
-their providers (NISR, CHIRPS/UCSB-CHC, Copernicus/ECMWF, GADM) and are used under their own terms.
