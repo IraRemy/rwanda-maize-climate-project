@@ -252,8 +252,8 @@ def fig_district_maps(data, results, predictions):
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.8))
     draw_map(fig, axes[0], shapes, data.groupby("district")[TARGET].mean(),
              "Average maize yield 2018-2025", "kg/ha")
-    draw_map(fig, axes[1], shapes, data.groupby("district")["inorganic_fertilizer_pct_farmers"].mean(),
-             "Farmers using inorganic fertilizer", "% of farmers")
+    draw_map(fig, axes[1], shapes, data.groupby("district")["inorganic_fertilizer_pct_plots"].mean(),
+             "Plots with inorganic fertilizer", "% of plots")
     draw_map(fig, axes[2], shapes, error,
              f"Model error 2024-2025 ({best['model']}, set E)", "mean absolute error (kg/ha)")
     save(fig, "fig7_district_maps.png")

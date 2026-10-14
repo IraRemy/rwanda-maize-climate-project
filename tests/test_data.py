@@ -48,6 +48,23 @@ def test_longest_dry_spell():
     assert longest_dry_spell(rain) == 3
 
 
+def test_missing_rain_is_not_a_dry_day():
+    rain = pd.Series([5, 0, np.nan, 0, 2])
+    assert np.isnan(longest_dry_spell(rain))                   # unknown, not a 3-day dry spell
+
+
+def test_yes_no_repair_rule():
+    from src.data import sas_cleaning
+    raw = pd.DataFrame({"district": ["Rubavu", "Gakenke", "Huye", "Musanze"],
+                        "raw_value": ["-", "-", 11.4, None],
+                        "value": [np.nan, np.nan, 11.4, np.nan],
+                        "value_no": [100, 15.4, 88.6, None]})
+    value, repaired, inconsistent = sas_cleaning.repair_from_no_column(raw, 2019, "A", "test", "Table 0")
+    assert value.tolist()[:3] == [0, 84.6, 11.4]               # No = 100 -> 0; otherwise 100 - No
+    assert np.isnan(value[3])                                  # both cells empty -> stays missing
+    assert repaired == 2 and inconsistent == 0
+
+
 # ---------------------------------------------------------------------------
 # 2. Master dataset
 # ---------------------------------------------------------------------------
@@ -65,9 +82,10 @@ def test_master_values_are_realistic():
     data = load("rwanda_maize_climate_final.csv")
     assert data["maize_yield_kg_ha"].between(300, 5000).all()
     assert (data["maize_harvested_area_ha"] > 0).all()
-    for column in ["organic_fertilizer_pct_farmers", "inorganic_fertilizer_pct_farmers",
+    for column in ["organic_fertilizer_pct_plots", "inorganic_fertilizer_pct_plots",
                    "irrigation_pct_farmers"]:
-        assert data[column].dropna().between(0, 100).all(), column
+        assert data[column].notna().all(), column                # complete after the Yes/No repair
+        assert data[column].between(0, 100).all(), column
     assert (data["rain_total_mm"] >= 0).all()
     assert (data["tmin_mean_c"] < data["tmax_mean_c"]).all()
 

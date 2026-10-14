@@ -22,7 +22,7 @@ WHY this design (and how to explain it to the panel):
     and its errors are not independent, so normal standard errors would be too small.
 
 Robustness checks: the main model is re-estimated four more times with one change each
-(no outliers, no 2018, log yield, one temperature variable). A result that keeps its sign
+(no outliers, no 2025, log yield, one temperature variable). A result that keeps its sign
 and stays significant in all versions is much more convincing.
 
 Results are associations, not proof of cause and effect.
@@ -43,7 +43,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_FILE = PROJECT_ROOT / "data" / "processed" / "rwanda_maize_model_ready.csv"
 TABLE_DIR = PROJECT_ROOT / "outputs" / "tables"
 
-PRACTICE_FEATURES = ["organic_fertilizer_pct_farmers", "inorganic_fertilizer_pct_farmers",
+PRACTICE_FEATURES = ["organic_fertilizer_pct_plots", "inorganic_fertilizer_pct_plots",
                      "irrigation_pct_farmers", "log_harvested_area"]
 ALL_VARIABLES = CLIMATE_FEATURES + PRACTICE_FEATURES
 
@@ -83,7 +83,7 @@ def robustness_checks(data):
     versions = {
         "1. Main model": (data, ALL_VARIABLES, TARGET),
         "2. Without the 4 outlier rows": (data[data["yield_outlier_flag"] == 0], ALL_VARIABLES, TARGET),
-        "3. Without 2018 (measured plots, not farmers)": (data[data["year"] != 2018], ALL_VARIABLES, TARGET),
+        "3. Without 2025 (inorganic plot measure shifts)": (data[data["year"] != 2025], ALL_VARIABLES, TARGET),
         "4. Log yield (effect in %)": (data, ALL_VARIABLES, "log_yield"),
         "5. One temperature variable (no tmax_mean_c)": (data, one_temperature, TARGET),
     }
@@ -139,8 +139,8 @@ def main():
     print("R-squared of each model:\n", r2.to_string(index=False))
     print("\nCoefficients (kg/ha per 1 SD):\n", coefficients.to_string(index=False))
     print("\nJoint significance:\n", groups.to_string(index=False))
-    key = ["inorganic_fertilizer_pct_farmers", "irrigation_pct_farmers",
-           "tmax_flowering_c", "organic_fertilizer_pct_farmers"]
+    key = ["inorganic_fertilizer_pct_plots", "irrigation_pct_farmers",
+           "tmax_flowering_c", "organic_fertilizer_pct_plots"]
     summary = robustness[robustness["variable"].isin(key)].pivot_table(
         index="version", columns="variable", values=["effect", "p_value"])
     print("\nRobustness of the key results:\n", summary.round(3).to_string())

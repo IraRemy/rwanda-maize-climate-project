@@ -5,8 +5,8 @@ Reads the raw NISR Seasonal Agricultural Survey (SAS) Excel workbooks and builds
 one clean table with one row per district, year and season (A and B), containing:
     - maize yield (kg/ha)
     - maize harvested area (ha)
-    - % of farmers using organic fertilizer
-    - % of farmers using inorganic fertilizer
+    - % of plots with organic / inorganic fertilizer (same definition in every year)
+    - % of farmers using organic / inorganic fertilizer (2019-2025 only)
     - % of farmers using irrigation
 
 Run from the project root:
@@ -62,7 +62,6 @@ YIELD_TABLES = {
 YIELD_TABLES_2018 = {2018: {"A": "Appendix 9", "B": "Appendix 10"}}
 
 ORGANIC_TABLES = {
-    2019: {"A": "Table 34", "B": "Table 35"},
     2020: {"A": "Table 35", "B": "Table 36"},
     2021: {"A": "Table 39", "B": "Table 40"},
     2022: {"A": "Table 38", "B": "Table 39"},
@@ -72,7 +71,6 @@ ORGANIC_TABLES = {
 }
 
 INORGANIC_TABLES = {
-    2019: {"A": "Table 37", "B": "Table 38"},
     2020: {"A": "Table 38", "B": "Table 39"},
     2021: {"A": "Table 42", "B": "Table 43"},
     2022: {"A": "Table 41", "B": "Table 42"},
@@ -106,11 +104,24 @@ HARVESTED_AREA_TABLES = {
 }
 HARVESTED_AREA_TABLES_2018 = {2018: {"A": "Appendix 4", "B": "Appendix 5"}}
 
+# 2019 tables have three header rows (plots / farmers / land -> Overall, SSF, LSF -> Yes, No).
+ORGANIC_TABLES_2019 = {2019: {"A": "Table 34", "B": "Table 35"}}
+INORGANIC_TABLES_2019 = {2019: {"A": "Table 37", "B": "Table 38"}}
+
 # 2018 puts Season A and B in the same sheet.
-# Note: 2018 measures % of PLOTS, while 2019+ measures % of FARMERS.
+# 2018 fertilizer tables report % of PLOTS only ("Percentage of plots with ... use"), so they
+# go into the *_pct_plots columns and the 2018 *_pct_farmers values stay missing.
+# 2018 irrigation (Table 16.1) does not state its unit. It is kept in irrigation_pct_farmers
+# and flagged; 2019, the only year with both, is used to check how close plots and farmers
+# are (outputs/dataset/definition_check.csv).
 ORGANIC_TABLES_2018 = {2018: {"A": "Table 14.1", "B": "Table 14.1"}}
 INORGANIC_TABLES_2018 = {2018: {"A": "Table 14.2", "B": "Table 14.2"}}
 IRRIGATION_TABLES_2018 = {2018: {"A": "Table 16.1", "B": "Table 16.1"}}
+
+# Fertilizer as % of PLOTS is published with the same definition in every year 2018-2025
+# (and 2017), so it is the comparable measure used by the models. Irrigation by plots is
+# only published for 2019, so irrigation stays as % of farmers. From 2020 the plot columns
+# sit in the same sheets as the farmer columns (ORGANIC_TABLES, INORGANIC_TABLES).
 
 
 # =============================================================================
@@ -265,9 +276,11 @@ def read_grouped_table(df, group_word, sub_word):
     return None
 
 
-def read_three_level_table(df, group_word, sub_word, leaf_word):
-    """Layout 3 - three header rows (2019 irrigation only):
-    Percentage of farmers -> Overall / SSF / LSF -> Yes / No"""
+def read_yes_no_table(df, group_word, sub_word="overall"):
+    """Layout 3 - three header rows (2019 practice tables):
+    Percentage of plots / farmers -> Overall / SSF / LSF -> Yes / No
+    Returns [district_raw, value, value_no]: the "Yes" column and the "No" column next to
+    it, so that a "-" in the Yes column can be checked against the No column."""
     header_row, district_col = find_cell(df, "District")
     if header_row is None or header_row + 2 >= len(df):
         return None
@@ -275,11 +288,14 @@ def read_three_level_table(df, group_word, sub_word, leaf_word):
     top = df.iloc[header_row].ffill()
     middle = df.iloc[header_row + 1].ffill()
     leaf = df.iloc[header_row + 2]
-    for j in range(len(top)):
+    for j in range(len(top) - 1):
         if (group_word in cell_text(top.iloc[j])
                 and cell_text(middle.iloc[j]) == sub_word
-                and cell_text(leaf.iloc[j]) == leaf_word):
-            return two_columns(df, header_row + 3, district_col, j)
+                and cell_text(leaf.iloc[j]) == "yes"
+                and cell_text(leaf.iloc[j + 1]) == "no"):
+            data = df.iloc[header_row + 3:, [district_col, j, j + 1]].copy()
+            data.columns = ["district_raw", "value", "value_no"]
+            return data.dropna(subset=["district_raw"])
     return None
 
 
@@ -306,12 +322,34 @@ def read_wide_table(df, crop):
 # 6. CLEAN ONE EXTRACTED TABLE
 # =============================================================================
 
-LOG = []  # one row per table read, saved to sas_extraction_log.csv
+LOG = []      # one row per table read, saved to sas_extraction_log.csv
+REPAIRS = []  # one row per value filled from the Yes/No pair, saved to sas_value_repairs.csv
 
 
 def add_log(year, season, variable, sheet, status, notes, rows=0):
-    LOG.append({"year": year, "season": season, "variable": variable, "source_sheet": sheet,
+    LOG.append({"year": year, "season": season, "variable": variable,
+                "source_file": FILES[year][0], "source_sheet": sheet,
                 "rows_extracted": rows, "status": status, "notes": notes})
+
+
+def repair_from_no_column(raw, year, season, variable, sheet):
+    """Rule for Yes/No tables (2019): a "-" or blank in the Yes column is not treated as
+    missing when the No column is filled in, because Yes + No = 100.
+        No = 100        -> Yes = 0           (nobody used the practice: a genuine zero)
+        No = x (< 100)  -> Yes = 100 - x     (the Yes cell was left empty by mistake)
+    If both cells are empty the value stays missing. Every change is logged."""
+    value = raw["value"].copy()
+    no = to_numeric(raw["value_no"])
+    fixable = value.isna() & no.between(0, 100)
+    for index in raw.index[fixable]:
+        value[index] = round(100 - no[index], 2)
+        REPAIRS.append({"year": year, "season": season, "variable": variable,
+                        "district": raw.at[index, "district"], "source_file": FILES[year][0],
+                        "source_sheet": sheet, "raw_yes_cell": raw.at[index, "raw_value"],
+                        "raw_no_cell": raw.at[index, "value_no"], "repaired_value": value[index],
+                        "rule": "genuine zero (No = 100)" if no[index] == 100 else "100 - No"})
+    inconsistent = (value.notna() & no.notna() & ((value + no) - 100).abs().gt(1)).sum()
+    return value, int(fixable.sum()), int(inconsistent)
 
 
 def clean_table(raw, year, season, variable, sheet):
@@ -322,11 +360,24 @@ def clean_table(raw, year, season, variable, sheet):
     raw["district"] = raw["district_clean"].apply(standardize_district)
 
     n_unmatched = raw["district"].isna().sum()
-    raw = raw.dropna(subset=["district"])     
+    raw = raw.dropna(subset=["district"])
+    raw["raw_value"] = raw["value"]
     raw["value"] = to_numeric(raw["value"])
+
+    n_repaired = n_inconsistent = 0
+    if "value_no" in raw:
+        raw["value"], n_repaired, n_inconsistent = repair_from_no_column(raw, year, season, variable, sheet)
+
+    # invalid values (percentages outside 0-100, yields or areas <= 0) become missing
+    valid = raw["value"].between(0, 100) if "pct" in variable else raw["value"] > 0
+    n_invalid = int((raw["value"].notna() & ~valid).sum())
+    raw.loc[~valid, "value"] = np.nan
     n_missing = raw["value"].isna().sum()
 
+    # a district listed twice: identical rows are dropped; different values stop the run
     n_duplicates = raw.duplicated(subset=["district"]).sum()
+    conflicts = raw.groupby("district")["value"].nunique(dropna=True).gt(1)
+    assert not conflicts.any(), f"{year} {season} {variable}: conflicting duplicates {list(conflicts[conflicts].index)}"
     raw = raw.drop_duplicates(subset=["district"], keep="first")
 
     table = raw[["district", "value"]].rename(columns={"value": variable})
@@ -335,7 +386,9 @@ def clean_table(raw, year, season, variable, sheet):
 
     add_log(year, season, variable, sheet, "OK" if len(table) else "FAILED",
             f"{len(table)} districts matched; {n_unmatched} raw rows unmatched; "
-            f"{n_missing} missing values; {n_duplicates} duplicates dropped", len(table))
+            f"{n_missing} missing values; {n_repaired} filled from Yes/No pair; "
+            f"{n_inconsistent} with Yes + No not 100; {n_invalid} invalid set to missing; "
+            f"{n_duplicates} duplicates dropped", len(table))
     return table[["district", "year", "season", variable]]
 
 
@@ -396,28 +449,44 @@ def read_percent_overall(df, season):
     return read_grouped_table(df, "percentage of farmers", "overall")
 
 
+def read_percent_plots(df, season):
+    """2020+ tables: 'Percentage of plots in which ... was applied' group, 'Overall' column."""
+    return read_grouped_table(df, "percentage of plots", "overall")
+
+
+def yes_no(group_word):
+    return lambda df, season: read_yes_no_table(df, group_word)
+
+
 def extract_farming_practices():
-    organic = pd.concat([
-        extract_variable(ORGANIC_TABLES, "organic_fertilizer_pct_farmers", read_percent_overall),
-        extract_variable(ORGANIC_TABLES_2018, "organic_fertilizer_pct_farmers", read_2018_used),
-    ], ignore_index=True)
+    tables = []
+    for kind, tables_2020_on, tables_2019, tables_2018 in [
+        ("organic", ORGANIC_TABLES, ORGANIC_TABLES_2019, ORGANIC_TABLES_2018),
+        ("inorganic", INORGANIC_TABLES, INORGANIC_TABLES_2019, INORGANIC_TABLES_2018),
+    ]:
+        farmers = f"{kind}_fertilizer_pct_farmers"
+        plots = f"{kind}_fertilizer_pct_plots"
+        tables.append(pd.concat([
+            extract_variable(tables_2020_on, farmers, read_percent_overall),
+            extract_variable(tables_2019, farmers, yes_no("percentage of farmers")),
+        ], ignore_index=True))
+        tables.append(pd.concat([
+            extract_variable(tables_2020_on, plots, read_percent_plots),
+            extract_variable(tables_2019, plots, yes_no("percentage of plots")),
+            extract_variable(tables_2018, plots, read_2018_used),
+        ], ignore_index=True))
 
-    inorganic = pd.concat([
-        extract_variable(INORGANIC_TABLES, "inorganic_fertilizer_pct_farmers", read_percent_overall),
-        extract_variable(INORGANIC_TABLES_2018, "inorganic_fertilizer_pct_farmers", read_2018_used),
-    ], ignore_index=True)
-
-    irrigation = pd.concat([
+    tables.append(pd.concat([
         extract_variable(IRRIGATION_TABLES, "irrigation_pct_farmers",
                          lambda df, season: read_grouped_table(df, "irrigation", "overall")),
-        extract_variable(IRRIGATION_TABLES_2019, "irrigation_pct_farmers",
-                         lambda df, season: read_three_level_table(df, "percentage of farmers", "overall", "yes")),
+        extract_variable(IRRIGATION_TABLES_2019, "irrigation_pct_farmers", yes_no("percentage of farmers")),
         extract_variable(IRRIGATION_TABLES_2018, "irrigation_pct_farmers", read_2018_used),
-    ], ignore_index=True)
+    ], ignore_index=True))
+    # 2019 is the only year that publishes irrigation by plots; kept for the definition check
+    tables.append(extract_variable(IRRIGATION_TABLES_2019, "irrigation_pct_plots", yes_no("percentage of plots")))
 
     keys = ["district", "year", "season"]
-    practices = reduce(lambda left, right: pd.merge(left, right, on=keys, how="outer"),
-                       [organic, inorganic, irrigation])
+    practices = reduce(lambda left, right: pd.merge(left, right, on=keys, how="outer"), tables)
     return practices.sort_values(["year", "season", "district"]).reset_index(drop=True)
 
 
@@ -451,9 +520,12 @@ def quality_report(data):
             "maize_yield_mean": round(maize.mean(), 1),
             "maize_yield_median": round(maize.median(), 1),
             "harvested_area_missing": group["maize_harvested_area_ha"].isna().sum(),
-            "organic_fert_missing": group["organic_fertilizer_pct_farmers"].isna().sum(),
-            "inorganic_fert_missing": group["inorganic_fertilizer_pct_farmers"].isna().sum(),
+            "organic_fert_plots_missing": group["organic_fertilizer_pct_plots"].isna().sum(),
+            "inorganic_fert_plots_missing": group["inorganic_fertilizer_pct_plots"].isna().sum(),
+            "organic_fert_farmers_missing": group["organic_fertilizer_pct_farmers"].isna().sum(),
+            "inorganic_fert_farmers_missing": group["inorganic_fertilizer_pct_farmers"].isna().sum(),
             "irrigation_missing": group["irrigation_pct_farmers"].isna().sum(),
+            "irrigation_zero": (group["irrigation_pct_farmers"] == 0).sum(),
             "zero_or_negative_yield": (maize <= 0).sum(),
         })
     return pd.DataFrame(rows)
@@ -477,6 +549,7 @@ def save_outputs(maize_yield, practices, harvested_area, data, quality):
         "maize_harvested_area_clean.csv": harvested_area,
         "rwanda_sas_agricultural_clean.csv": data,
         "sas_extraction_log.csv": pd.DataFrame(LOG),
+        "sas_value_repairs.csv": pd.DataFrame(REPAIRS),
         "district_name_mapping.csv": name_mapping,
         "sas_data_quality_report.csv": quality,
     }

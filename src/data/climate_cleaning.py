@@ -32,6 +32,8 @@ RAINY_DAY_MM = 1.0     # a day with at least 1 mm of rain counts as a rainy day
 HOT_DAY_C = 30.0       # a day with Tmax above 30 °C counts as a hot day
 KELVIN = 273.15
 
+LOG = []               # data problems found while loading, saved to climate_quality_log.csv
+
 
 # =============================================================================
 # 2. LOAD AND CLEAN THE DAILY FILES
@@ -45,7 +47,16 @@ def load_source(prefix):
     data = pd.concat([pd.read_csv(file) for file in files], ignore_index=True)
     data["district"] = data["district"].str.strip()
     data["date"] = pd.to_datetime(data["date"])
-    return data.drop_duplicates(["district", "date"])
+
+    # The 5-year files must not overlap. An exact repeat of a day is dropped and logged;
+    # the same district-day with two different values stops the run.
+    keys = ["district", "date"]
+    repeated = data.duplicated(keys, keep=False)
+    conflicting = data[repeated].drop_duplicates().duplicated(keys).sum()
+    assert conflicting == 0, f"{prefix}: {conflicting} district-days with conflicting values"
+    LOG.append({"source": prefix, "check": "duplicate district-days dropped",
+                "count": int(data.duplicated(keys).sum())})
+    return data.drop_duplicates(keys)
 
 
 def load_daily():
@@ -61,10 +72,20 @@ def load_daily():
 
     daily = rain.merge(temp, on=["district", "date"], how="outer", validate="one_to_one")
 
-    # Basic sanity checks: rain cannot be negative, Tmin cannot exceed Tmax.
-    daily.loc[daily["rain_mm"] < 0, "rain_mm"] = pd.NA
-    bad_temp = daily["tmin_c"] > daily["tmax_c"]
+    # Basic sanity checks: rain cannot be negative, Tmin cannot exceed Tmax, and
+    # temperatures must be plausible for Rwanda. Bad values become missing, never 0.
+    bad_rain = daily["rain_mm"] < 0
+    bad_temp = ((daily["tmin_c"] > daily["tmax_c"]) | ~daily["tmax_c"].between(0, 45)
+                | ~daily["tmin_c"].between(-5, 35))
+    bad_temp &= daily[["tmax_c", "tmin_c"]].notna().all(axis=1)
+    daily.loc[bad_rain, "rain_mm"] = pd.NA
     daily.loc[bad_temp, ["tmax_c", "tmin_c", "tavg_c"]] = pd.NA
+    LOG.extend([
+        {"source": "chirps", "check": "negative rain set to missing", "count": int(bad_rain.sum())},
+        {"source": "era5land", "check": "impossible temperature set to missing", "count": int(bad_temp.sum())},
+        {"source": "chirps", "check": "missing rain days", "count": int(daily["rain_mm"].isna().sum())},
+        {"source": "era5land", "check": "missing temperature days", "count": int(daily["tmax_c"].isna().sum())},
+    ])
     return daily.sort_values(["district", "date"]).reset_index(drop=True)
 
 
@@ -93,7 +114,10 @@ def add_season(daily):
 # =============================================================================
 
 def longest_dry_spell(rain):
-    """Longest run of consecutive days with less than RAINY_DAY_MM of rain."""
+    """Longest run of consecutive days with less than RAINY_DAY_MM of rain.
+    A missing day is not treated as dry: if any day is missing the result is missing."""
+    if rain.isna().any():
+        return float("nan")
     dry = rain < RAINY_DAY_MM
     runs = dry.groupby((~dry).cumsum()).sum()
     return int(runs.max()) if len(runs) else 0
@@ -103,6 +127,8 @@ def seasonal_summary(daily):
     groups = daily.groupby(["district", "year", "season"])
     seasonal = groups.agg(
         n_days=("date", "count"),
+        n_rain_days_observed=("rain_mm", "count"),
+        n_temp_days_observed=("tmax_c", "count"),
         rain_total_mm=("rain_mm", "sum"),
         rainy_days=("rain_mm", lambda r: (r >= RAINY_DAY_MM).sum()),
         rain_max_day_mm=("rain_mm", "max"),
@@ -114,11 +140,20 @@ def seasonal_summary(daily):
     seasonal["max_dry_spell_days"] = groups["rain_mm"].apply(longest_dry_spell)
     seasonal = seasonal.reset_index()
 
-    # Season A 2011 only has Jan-Feb data (no Sep-Dec 2010), so drop seasons
-    # that are not complete. A full season is about 120-181 days.
-    expected = {"A": 181, "B": 122}
-    complete = seasonal["n_days"] >= seasonal["season"].map(expected) - 1
-    return seasonal[complete].drop(columns="n_days").round(2).reset_index(drop=True)
+    # Season A 2011 only has Jan-Feb data (no Sep-Dec 2010), and Season A 2026 only has
+    # Sep-Dec 2025, so seasons that are not complete are dropped. A full Season A has 181
+    # or 182 days (leap February) and a full Season B has 122 days. Every day must also have
+    # an observed value: a missing rain day is never counted as a dry day or as 0 mm.
+    expected = seasonal["season"].map({"A": 181, "B": 122})
+    seasonal["complete"] = ((seasonal["n_days"] >= expected)
+                            & (seasonal["n_rain_days_observed"] == seasonal["n_days"])
+                            & (seasonal["n_temp_days_observed"] == seasonal["n_days"]))
+    seasonal.round(2).to_csv(OUTPUT_DIR / "climate_season_completeness.csv",
+                             columns=["district", "year", "season", "n_days", "n_rain_days_observed",
+                                      "n_temp_days_observed", "complete"], index=False)
+    complete = seasonal[seasonal["complete"]]
+    return (complete.drop(columns=["n_days", "n_rain_days_observed", "n_temp_days_observed", "complete"])
+            .round(2).reset_index(drop=True))
 
 
 # =============================================================================
@@ -133,7 +168,12 @@ def merge_with_sas(seasonal):
     assert not unmatched, f"District names not in climate data: {unmatched}"
 
     final = sas.merge(seasonal, on=["district", "year", "season"], how="left",
-                      validate="one_to_one")
+                      validate="one_to_one", indicator=True)
+    no_climate = final[final["_merge"] == "left_only"]
+    LOG.append({"source": "merge", "check": "SAS rows without a complete climate season",
+                "count": len(no_climate)})
+    assert no_climate.empty, f"SAS rows without climate:\n{no_climate[['district', 'year', 'season']]}"
+    final = final.drop(columns="_merge")
     return final.sort_values(["year", "season", "district"]).reset_index(drop=True)
 
 
@@ -152,6 +192,7 @@ def main():
         "climate_daily_clean.csv": daily,
         "climate_seasonal_clean.csv": seasonal,
         "rwanda_maize_climate_final.csv": final,
+        "climate_quality_log.csv": pd.DataFrame(LOG),
     }
     for file_name, table in outputs.items():
         table.to_csv(OUTPUT_DIR / file_name, index=False)

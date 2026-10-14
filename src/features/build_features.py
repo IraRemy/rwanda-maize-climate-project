@@ -3,8 +3,10 @@ Stage 4: Clean the master dataset and build features for modelling.
 
 Reads the master dataset from Stage 3 (one row per district, year and season) and
 the daily climate data, then:
-    1. fixes data problems found in the exploratory analysis
-       (missing values, weak hot_days, overlapping climate columns, outliers)
+    1. flags known data issues and drops overlapping columns
+       (survey definition changes, weak hot_days, overlapping climate columns, outliers)
+       Nothing is imputed here: any imputation is fitted inside the model training folds
+       (src/models/train_models.py), and missing yield is never filled.
     2. adds new features that should help predict maize yield
 
 Results:
@@ -57,8 +59,8 @@ FEATURES = [
     "is_season_B",
     "year_trend",
     "yield_last_year",
-    "organic_fertilizer_pct_farmers",
-    "inorganic_fertilizer_pct_farmers",
+    "organic_fertilizer_pct_plots",
+    "inorganic_fertilizer_pct_plots",
     "irrigation_pct_farmers",
     "rainy_days",
     "max_dry_spell_days",
@@ -75,25 +77,14 @@ OUTLIER_Z = 2.5            # |z-score| above this (inside the district) is flagg
 # 2. CLEANING
 # =============================================================================
 
-def fill_missing_practices(data):
-    """Fill missing farming-practice values with the district's own average.
-
-    There are only 7 missing values (all in 2019). Dropping those rows would lose
-    data, so we fill them and keep a flag column so the model (and we) know
-    which values were filled."""
-    columns = ["organic_fertilizer_pct_farmers", "inorganic_fertilizer_pct_farmers",
-               "irrigation_pct_farmers"]
-    for column in columns:
-        data[column + "_was_missing"] = data[column].isna().astype(int)
-        district_mean = data.groupby("district")[column].transform("mean")
-        data[column] = data[column].fillna(district_mean)
-    return data
-
-
 def flag_survey_difference(data):
-    """In 2018 the survey reported % of PLOTS, not % of FARMERS (see sas_cleaning.py),
-    so the fertilizer and irrigation numbers for 2018 are not exactly comparable."""
-    data["practices_measured_on_plots"] = (data["year"] == 2018).astype(int)
+    """Known definition issues in the SAS practice tables (see sas_cleaning.py and
+    outputs/dataset/definition_check.csv). They are flagged, not changed:
+      - 2018 irrigation table does not say whether it counts plots or farmers
+      - inorganic fertilizer by plots jumps in 2025 (national mean 28% -> 54%) while the
+        farmer measure does not, so 2025 may not be fully comparable"""
+    data["irrigation_unit_unstated"] = (data["year"] == 2018).astype(int)
+    data["inorganic_plots_level_shift"] = (data["year"] == 2025).astype(int)
     return data
 
 
@@ -206,8 +197,11 @@ def check_result(data):
     assert data["maize_yield_kg_ha"].notna().all(), "Missing yield values"
     assert data["maize_harvested_area_ha"].notna().all(), "Missing harvested area"
 
-    # The only columns allowed to have missing values are the lag (2018 rows)
-    allowed = {"yield_last_year"}
+    # Columns allowed to have missing values: the lag (2018 rows), fertilizer by farmers
+    # (not published for 2018) and irrigation by plots (published for 2019 only).
+    # None of these is filled in.
+    allowed = {"yield_last_year", "organic_fertilizer_pct_farmers",
+               "inorganic_fertilizer_pct_farmers", "irrigation_pct_plots"}
     missing = data.isna().sum()
     unexpected = missing[(missing > 0) & (~missing.index.isin(allowed))]
     assert unexpected.empty, f"Unexpected missing values:\n{unexpected}"
@@ -222,7 +216,6 @@ def main():
     data = pd.read_csv(MASTER_FILE)
 
     # cleaning
-    data = fill_missing_practices(data)
     data = flag_survey_difference(data)
     data = flag_yield_outliers(data)
     data = drop_overlapping_columns(data)

@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
@@ -91,6 +92,8 @@ def add_district_columns(data):
 
 def load_and_split():
     data, district_columns = add_district_columns(pd.read_csv(DATA_FILE))
+    # missing yield is never filled in: such a row could be neither trained on nor scored
+    assert data[TARGET].notna().all(), "Missing yield in the model-ready data"
     train = data[~data["year"].isin(TEST_YEARS)].reset_index(drop=True)
     test = data[data["year"].isin(TEST_YEARS)].reset_index(drop=True)
     return train, test, district_columns
@@ -167,19 +170,30 @@ def make_models():
       Gradient Boosting - trees built one after the other, each fixing the mistakes of
                           the previous one. Often the most accurate on small tables.
     The grids are small on purpose: we only have about 300-360 training rows, and a
-    large grid would just fit the validation years by luck."""
+    large grid would just fit the validation years by luck.
+
+    Every model is a Pipeline that starts with an imputer (median), so if a predictor is
+    missing, the fill value is learned from the training fold only and never from the
+    validation or test rows. Scaling (Ridge) is fitted inside the fold in the same way.
+    The current model-ready data has no missing predictors, so the imputer changes nothing;
+    it is there so the rule holds if new data arrives with gaps."""
+    def pipeline(*steps):
+        return Pipeline([("impute", SimpleImputer(strategy="median")), *steps])
+
     return {
         "Ridge": (
-            Pipeline([("scale", StandardScaler()), ("model", Ridge())]),
+            pipeline(("scale", StandardScaler()), ("model", Ridge())),
             {"model__alpha": [0.01, 0.1, 1, 10, 100]},
         ),
         "Random Forest": (
-            RandomForestRegressor(n_estimators=300, random_state=SEED),
-            {"max_depth": [3, 5, 8, None], "min_samples_leaf": [1, 3, 5], "max_features": [0.5, 1.0]},
+            pipeline(("model", RandomForestRegressor(n_estimators=300, random_state=SEED))),
+            {"model__max_depth": [3, 5, 8, None], "model__min_samples_leaf": [1, 3, 5],
+             "model__max_features": [0.5, 1.0]},
         ),
         "Gradient Boosting": (
-            GradientBoostingRegressor(random_state=SEED, subsample=0.8),
-            {"n_estimators": [100, 300], "learning_rate": [0.03, 0.1], "max_depth": [2, 3]},
+            pipeline(("model", GradientBoostingRegressor(random_state=SEED, subsample=0.8))),
+            {"model__n_estimators": [100, 300], "model__learning_rate": [0.03, 0.1],
+             "model__max_depth": [2, 3]},
         ),
     }
 
@@ -195,7 +209,8 @@ def fit_one(model_name, features, train, test):
     search.fit(usable[features], usable[TARGET])
 
     best = search.best_estimator_
-    return best, search.best_params_, best.predict(test[features]), len(usable)
+    params = {name.replace("model__", ""): value for name, value in search.best_params_.items()}
+    return best, params, best.predict(test[features]), len(usable)
 
 
 def fit_by_season(model_name, features, train, test):
