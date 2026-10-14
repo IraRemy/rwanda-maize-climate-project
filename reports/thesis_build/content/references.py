@@ -14,9 +14,10 @@ REFERENCES = {
     "nisr_sas2025": "National Institute of Statistics of Rwanda (NISR), \"Seasonal Agricultural Survey 2025: "
                     "Annual report and tables,\" NISR, Kigali, Rwanda, 2025. [Online]. Available: "
                     "https://www.statistics.gov.rw/. [Accessed: " + ACCESSED + "].",
-    "nisr_sas2023": "National Institute of Statistics of Rwanda (NISR), \"Seasonal Agricultural Survey 2023: "
-                    "Annual report,\" NISR, Kigali, Rwanda, 2024. [Online]. Available: "
-                    "https://www.statistics.gov.rw/. [Accessed: " + ACCESSED + "].",
+    "nisr_sas2023": "National Institute of Statistics of Rwanda (NISR), \"Seasonal Agricultural Survey - 2023 "
+                    "Annual Report (agricultural year 2022/2023: Seasons A, B and C),\" NISR, Kigali, Rwanda, "
+                    "2024. [Online]. Available: https://www.statistics.gov.rw/publication/"
+                    "seasonal-agricultural-survey-2023-annual-report. [Accessed: Oct. 12, 2026].",
     "funk2015": "C. Funk et al., \"The climate hazards infrared precipitation with stations - a new "
                 "environmental record for monitoring extremes,\" Scientific Data, vol. 2, Art. no. 150066, 2015.",
     "munoz2021": "J. Muñoz-Sabater et al., \"ERA5-Land: A state-of-the-art global reanalysis dataset for land "

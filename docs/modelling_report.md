@@ -30,8 +30,9 @@ The project therefore has two parts:
 | 0. Verify (`src/data/raw_manifest.py`) | Recomputes the SHA-256 checksum of every raw file and compares it with `data/raw_manifest.csv` | stops if a file is missing or changed |
 | 1. SAS cleaning (`src/data/sas_cleaning.py`) | Finds the maize yield, harvested area and farming-practice tables in the 2018-2025 workbooks; the 2015-2017 workbooks are checked and logged as having no district-level maize table, standardizes district names and text numbers | every year's file present; district names map to the 30 official districts; a data-quality report |
 | 2. Climate cleaning and merge (`src/data/climate_cleaning.py`) | Converts Kelvin to °C, assigns each day to Season A or B, summarizes each season, joins to the SAS table | one-to-one joins; every SAS district found in the climate data; incomplete seasons dropped |
-| 3. Features (`src/features/build_features.py`) | Builds flowering-stage climate, last year's yield, log area; fills or flags problem values | model-ready table with missing values only where expected |
-| 4-8. Models, checks, regression, figures | Use only the model-ready table | fixed random seeds |
+| 3. Features (`src/features/build_features.py`) | Builds flowering-stage climate, last year's yield, log area; flags problem values (nothing is imputed) | model-ready table with missing values only where expected |
+| 3b. Validate (`src/data/validate_dataset.py`) | Runs 23 named checks and writes the integrated dataset, data dictionary, coverage and gap tables and all logs to `outputs/dataset/` | stops the pipeline before modelling if any check fails |
+| 4-8. Models, checks, regres sion, figures | Use only the model-ready table | fixed random seeds |
 
 ### 0.2 Integration problems the pipeline solves
 
@@ -66,13 +67,16 @@ The project therefore has two parts:
 - 480 rows: 30 districts × 8 years (2018-2025) × 2 seasons (A: Sep-Feb, B: Mar-Jun).
 - Target: maize yield in kg/ha (NISR Seasonal Agricultural Survey, SAS).
 - 13 predictors (`src/features/build_features.py`):
-  - farming practices: % of farmers using organic fertilizer, inorganic fertilizer, irrigation
+  - farming practices: % of plots with organic and with inorganic fertilizer (the only definition
+    published for every year 2018-2025), % of farmers using irrigation
   - production: log of maize harvested area
   - climate (CHIRPS rainfall, ERA5-Land temperature): rainy days, longest dry spell, mean Tmax for
     the whole season, and rainfall, longest dry spell and mean Tmax at flowering
   - other: season (A/B), year trend, last year's yield of the same district and season
-- Cleaning: 7 missing practice values (2019) filled with the district average; 4 yield outliers
-  flagged but kept; overlapping columns (`tavg_mean_c`) and an almost-always-zero column (`hot_days`) removed.
+- Cleaning: the 7 practice values that first looked missing (2019) were traced to the workbooks and
+  recovered from the Yes/No pair (6 genuine zeros, 1 = 100 - No; see `outputs/dataset/logs/sas_value_repairs.csv`),
+  so nothing is imputed; any imputation that new data might need is fitted inside the training folds;
+  4 yield outliers flagged but kept; overlapping columns (`tavg_mean_c`) and an almost-always-zero column (`hot_days`) removed.
 
 ## 2. Methods and the reason for each choice
 
@@ -196,8 +200,10 @@ Organic fertilizer is never significant.
 - **Few data:** 480 rows, 30 districts, 8 years.
 - **Association is not cause.** Flowering Tmax and mean Tmax are collinear; read them together: in cool
   highland districts, warmer flowering weather goes with higher yield.
-- **Survey definitions changed:** 2018 reports % of plots instead of % of farmers; organic fertilizer jumps
-  from about 61% to about 86% in 2023.
+- **Survey definitions changed:** 2018 fertilizer is reported by plots only, so plots are used for all
+  years. Fertilizer by farmers jumps in 2023 (organic 61% to 86%), inorganic fertilizer by plots jumps in
+  2025 (28% to 54%), and irrigation by farmers jumps between 2019 and 2020 (3% to 9%) when the source
+  table changes (`outputs/dataset/definition_check.csv`).
 - **Growth-stage months are an assumption** based on the SAS calendar, not real planting dates.
 - **Tree models cannot predict above the highest training values** (flat top of Figure 3).
 - **Climate is averaged per district** and misses local weather and planting dates.

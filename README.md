@@ -41,9 +41,11 @@ Stage 0 checks every raw file against data/raw_manifest.csv before stage 1 start
 | 1. Clean SAS tables | `src/data/sas_cleaning.py` | `data/processed/rwanda_sas_agricultural_clean.csv` |
 | 2. Clean climate, merge with SAS | `src/data/climate_cleaning.py` | `data/processed/rwanda_maize_climate_final.csv` (master dataset) |
 | 3. Clean and build features | `src/features/build_features.py` | `data/processed/rwanda_maize_model_ready.csv` |
+| 3b. Validate before modelling | `src/data/validate_dataset.py` | `outputs/dataset/` (dataset, data dictionary, coverage, logs) |
 | 4. Train and test models | `src/models/train_models.py` | `outputs/tables/model_comparison.csv`, ... |
 | 5. Rolling check 2020-2025 | `src/models/rolling_check.py` | `outputs/tables/rolling_check.csv` |
 | 6. Bootstrap model differences | `src/models/compare_models.py` | `outputs/tables/model_difference_bootstrap.csv` |
+| 6b. Grouped test on unseen districts | `src/models/district_holdout.py` | `outputs/tables/district_holdout.csv` |
 | 7. Panel regression | `src/analysis/panel_regression.py` | `outputs/tables/panel_*.csv` |
 | 8. Figures and maps | `src/visualization/make_charts.py` | `outputs/figures/*.png` |
 
@@ -74,7 +76,7 @@ exported files. The script still records exactly how those files were made, and 
 ### Variables used in the models
 | Group | Variables | Source |
 |---|---|---|
-| Farming practices | % of farmers using organic fertilizer, inorganic fertilizer, irrigation | NISR SAS |
+| Farming practices | % of plots with organic / inorganic fertilizer, % of farmers using irrigation | NISR SAS |
 | Production | maize harvested area (used as its log) | NISR SAS |
 | Climate, whole season | rainy days, longest dry spell, mean daily maximum temperature | CHIRPS, ERA5-Land |
 | Climate, flowering stage | rainfall, longest dry spell, mean daily maximum temperature | CHIRPS, ERA5-Land |
@@ -130,9 +132,11 @@ data/raw_manifest.csv  checksums of the original data (in git)
 data/processed/      cleaned and integrated datasets (not in git, rebuilt by main.py)
 src/                 code for each stage (see The pipeline)
 notebooks/           exploratory analysis notebook
+outputs/dataset/     integrated dataset, data dictionary, coverage tables, quality logs, validation checks
 outputs/tables/      result tables
 outputs/figures/     figures for the thesis
-docs/                project report (pipeline, methods, results, limitations)
+docs/                project reports (pipeline validation, methods, results, limitations)
+reports/final/       Word and PDF versions of the reports and the thesis draft
 tests/               automatic checks
 main.py              runs the whole pipeline
 ```
@@ -174,3 +178,8 @@ See [docs/modelling_report.md](docs/modelling_report.md) for details.
 ## Tools
 
 Python, pandas, NumPy, scikit-learn, statsmodels, Matplotlib, Jupyter, pytest, Google Earth Engine.
+
+## License
+
+The code is released under the MIT License (see [LICENSE](LICENSE)). The source data belong to
+their providers (NISR, CHIRPS/UCSB-CHC, Copernicus/ECMWF, GADM) and are used under their own terms.

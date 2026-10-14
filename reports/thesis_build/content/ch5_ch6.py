@@ -281,8 +281,10 @@ CH5 = [
         "weather and differences in planting dates.",
         "**Assumed growth stages.** Flowering months are based on the SAS crop calendar, not on observed "
         "planting dates.",
-        "**Survey changes.** In 2018 practices were measured on plots rather than farmers, and organic "
-        "fertilizer use jumps from about 61 to 86 percent in 2023, which may reflect a change in definition.",
+        "**Survey changes.** Fertilizer by farmers jumps in 2023 (organic 61 to 86 percent) and fertilizer "
+        "by plots, used here, jumps in 2025 for inorganic fertilizer (28 to 54 percent). Irrigation by "
+        "farmers rises from 3 to 9 percent between 2019 and 2020, when the source table changes. These "
+        "may reflect changes in definition rather than real changes on farms.",
         "**Survey estimates.** SAS yields are estimates from a sample and have their own sampling error.",
         "**Tree models cannot extrapolate.** Random Forest and Gradient Boosting cannot predict yields "
         "above those seen in training, which limits them when yields jump.",

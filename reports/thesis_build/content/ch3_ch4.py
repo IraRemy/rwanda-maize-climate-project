@@ -98,7 +98,7 @@ CH3 = [
     T("Data sources used by the pipeline",
       ["Source", "Content", "Resolution / period", "Provider"],
       [
-          ["Seasonal Agricultural Survey (SAS) [@nisr_sas2025]", "Maize yield, harvested area, % of farmers using organic and inorganic fertilizer and irrigation",
+          ["Seasonal Agricultural Survey (SAS) [@nisr_sas2025]", "Maize yield, harvested area, % of plots with organic and inorganic fertilizer, % of farmers using irrigation",
            "District, Seasons A and B, 2018-2025 (workbooks 2015-2025)", "NISR"],
           ["CHIRPS daily [@funk2015]", "Daily rainfall (mm)", "~5.5 km grid, 2011-2025", "Climate Hazards Center, UC Santa Barbara"],
           ["ERA5-Land daily [@munoz2021]", "Daily maximum and minimum 2 m temperature", "~11 km grid, 2011-2025", "ECMWF / Copernicus"],
@@ -120,8 +120,8 @@ CH3 = [
       ["Group", "Variable", "Description"],
       [
           ["Target", "maize_yield_kg_ha", "Maize yield (kg/ha), from SAS"],
-          ["Practices", "organic_fertilizer_pct_farmers", "% of farmers using organic fertilizer"],
-          ["Practices", "inorganic_fertilizer_pct_farmers", "% of farmers using inorganic fertilizer"],
+          ["Practices", "organic_fertilizer_pct_plots", "% of plots with organic fertilizer"],
+          ["Practices", "inorganic_fertilizer_pct_plots", "% of plots with inorganic fertilizer"],
           ["Practices", "irrigation_pct_farmers", "% of farmers using irrigation"],
           ["Production", "log_harvested_area", "Natural log of maize harvested area (ha)"],
           ["Climate, season", "rainy_days", "Days with at least 1 mm of rain"],
@@ -370,11 +370,15 @@ CH4 = [
       "after checking that every SAS district exists in the climate data."),
 
     H3("Stage 3: building features"),
-    P("The master dataset is cleaned using the findings of the exploratory analysis. Seven missing "
-      "farming-practice values, all in 2019, are filled with the district's own average and flagged. "
-      "Yields more than 2.5 standard deviations from their district's mean are flagged as outliers but "
-      "kept, because they may be real. Two redundant climate columns are removed. A flag marks 2018, when "
-      "the survey reported the percentage of plots rather than of farmers."),
+    P("Nothing is imputed at this stage. The seven practice values that first looked missing, all in "
+      "2019, were traced back to the workbooks: six are cells marked \"-\" next to a \"No\" value of 100, "
+      "which means no farmer used the practice (a real zero), and one is an empty \"Yes\" cell that equals "
+      "100 minus the \"No\" cell. Stage 1 now recovers these from the source and logs each one. "
+      "Fertilizer is measured as the percentage of plots, the only definition published for every year "
+      "from 2018 to 2025. Yields more than 2.5 standard deviations from their district's mean are flagged "
+      "as outliers but kept, because they may be real. Two redundant climate columns are removed. Flags "
+      "mark the 2018 irrigation table, whose unit is not stated, and the 2025 jump in inorganic "
+      "fertilizer by plots."),
     P("The new features are then built. Harvested area, which ranges from 113 to 32,000 hectares, is "
       "replaced by its logarithm. Last year's yield is added, but only when the previous row really is the "
       "previous year:"),
@@ -455,8 +459,9 @@ CH4 = [
         "**Units and labels.** ERA5-Land temperatures were stored in Kelvin under column names ending in "
         "\"_c\". The values (around 297) revealed the problem during exploration; the conversion is now "
         "explicit in the code.",
-        "**A change in survey definition.** In 2018 the practice variables refer to plots rather than "
-        "farmers. A flag was added, and the panel regression was re-estimated without 2018.",
+        "**Changes in survey definitions.** The 2018 fertilizer tables report plots, not farmers. "
+        "Fertilizer by plots is published for every year, so it replaced the farmer measure; the panel "
+        "regression is re-estimated without 2025, when inorganic use by plots jumps.",
         "**Models losing to a simple average.** The first models did not know which district a row "
         "belonged to and lost to the district average. Adding district indicators fixed this, and the "
         "change is reported as a post-hoc decision.",
