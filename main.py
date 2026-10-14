@@ -17,9 +17,11 @@ Stages, in order:
     sas         clean the NISR SAS agricultural tables         (src/data/sas_cleaning.py)
     climate     clean CHIRPS + ERA5-Land and merge with SAS    (src/data/climate_cleaning.py)
     features    clean the master table and build features      (src/features/build_features.py)
+    validate    check the integrated data before modelling     (src/data/validate_dataset.py)
     models      train and test the prediction models (~15 min) (src/models/train_models.py)
     rolling     check the result on test years 2020-2025       (src/models/rolling_check.py)
     compare     bootstrap test of model differences            (src/models/compare_models.py)
+    holdout     grouped test on unseen districts               (src/models/district_holdout.py)
     panel       panel regression and robustness checks         (src/analysis/panel_regression.py)
     charts      make all figures                               (src/visualization/make_charts.py)
 """
@@ -29,9 +31,9 @@ import time
 import warnings
 
 from src.analysis import panel_regression
-from src.data import climate_cleaning, raw_manifest, sas_cleaning
+from src.data import climate_cleaning, raw_manifest, sas_cleaning, validate_dataset
 from src.features import build_features
-from src.models import compare_models, rolling_check, train_models
+from src.models import compare_models, district_holdout, rolling_check, train_models
 from src.visualization import make_charts
 
 STAGES = {
@@ -39,9 +41,11 @@ STAGES = {
     "sas": sas_cleaning.main,
     "climate": climate_cleaning.main,
     "features": build_features.main,
+    "validate": validate_dataset.main,
     "models": train_models.main,
     "rolling": rolling_check.main,
     "compare": compare_models.main,
+    "holdout": district_holdout.main,
     "panel": panel_regression.main,
     "charts": make_charts.main,
 }
