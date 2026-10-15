@@ -1,66 +1,66 @@
 model,feature_set,feature,rmse_increase,std
-Random Forest,A. All + last year's yield,log_harvested_area,20.016,3.797
-Random Forest,A. All + last year's yield,is_season_B,0.172,0.045
+Random Forest,A. All + last year's yield,log_harvested_area,21.181,3.808
+Random Forest,A. All + last year's yield,is_season_B,0.134,0.042
 Random Forest,A. All + last year's yield,year_trend,0.0,0.0
-Random Forest,A. All + last year's yield,yield_last_year,199.487,14.522
-Random Forest,A. All + last year's yield,organic_fertilizer_pct_farmers,-0.732,0.933
-Random Forest,A. All + last year's yield,inorganic_fertilizer_pct_farmers,1.369,0.72
-Random Forest,A. All + last year's yield,irrigation_pct_farmers,0.675,1.069
-Random Forest,A. All + last year's yield,rainy_days,21.41,3.198
-Random Forest,A. All + last year's yield,max_dry_spell_days,5.747,1.995
-Random Forest,A. All + last year's yield,tmax_mean_c,5.541,2.009
-Random Forest,A. All + last year's yield,rain_flowering_mm,-0.452,0.306
-Random Forest,A. All + last year's yield,dry_spell_flowering_days,7.767,1.536
-Random Forest,A. All + last year's yield,tmax_flowering_c,6.851,2.189
-Gradient Boosting,A. All + last year's yield,log_harvested_area,42.677,6.078
+Random Forest,A. All + last year's yield,yield_last_year,192.377,14.466
+Random Forest,A. All + last year's yield,organic_fertilizer_pct_plots,-0.239,0.7
+Random Forest,A. All + last year's yield,inorganic_fertilizer_pct_plots,0.575,1.262
+Random Forest,A. All + last year's yield,irrigation_pct_farmers,0.523,0.847
+Random Forest,A. All + last year's yield,rainy_days,19.732,3.065
+Random Forest,A. All + last year's yield,max_dry_spell_days,5.833,1.825
+Random Forest,A. All + last year's yield,tmax_mean_c,5.751,2.023
+Random Forest,A. All + last year's yield,rain_flowering_mm,-0.142,0.311
+Random Forest,A. All + last year's yield,dry_spell_flowering_days,6.815,1.355
+Random Forest,A. All + last year's yield,tmax_flowering_c,7.668,2.168
+Gradient Boosting,A. All + last year's yield,log_harvested_area,46.0,7.03
 Gradient Boosting,A. All + last year's yield,is_season_B,0.0,0.0
 Gradient Boosting,A. All + last year's yield,year_trend,0.0,0.0
-Gradient Boosting,A. All + last year's yield,yield_last_year,186.452,14.186
-Gradient Boosting,A. All + last year's yield,organic_fertilizer_pct_farmers,0.248,0.244
-Gradient Boosting,A. All + last year's yield,inorganic_fertilizer_pct_farmers,2.794,0.97
-Gradient Boosting,A. All + last year's yield,irrigation_pct_farmers,0.323,0.61
-Gradient Boosting,A. All + last year's yield,rainy_days,18.96,4.26
-Gradient Boosting,A. All + last year's yield,max_dry_spell_days,0.965,0.578
-Gradient Boosting,A. All + last year's yield,tmax_mean_c,5.989,1.568
-Gradient Boosting,A. All + last year's yield,rain_flowering_mm,-1.237,0.232
-Gradient Boosting,A. All + last year's yield,dry_spell_flowering_days,7.75,1.342
-Gradient Boosting,A. All + last year's yield,tmax_flowering_c,0.369,1.935
-Random Forest,"B. All, no last year's yield",log_harvested_area,50.137,7.737
-Random Forest,"B. All, no last year's yield",is_season_B,30.806,3.043
+Gradient Boosting,A. All + last year's yield,yield_last_year,176.707,13.847
+Gradient Boosting,A. All + last year's yield,organic_fertilizer_pct_plots,-0.623,1.444
+Gradient Boosting,A. All + last year's yield,inorganic_fertilizer_pct_plots,3.046,1.841
+Gradient Boosting,A. All + last year's yield,irrigation_pct_farmers,0.93,0.38
+Gradient Boosting,A. All + last year's yield,rainy_days,19.217,4.2
+Gradient Boosting,A. All + last year's yield,max_dry_spell_days,0.179,0.393
+Gradient Boosting,A. All + last year's yield,tmax_mean_c,5.279,1.9
+Gradient Boosting,A. All + last year's yield,rain_flowering_mm,-0.054,0.121
+Gradient Boosting,A. All + last year's yield,dry_spell_flowering_days,7.544,1.265
+Gradient Boosting,A. All + last year's yield,tmax_flowering_c,-0.448,2.3
+Random Forest,"B. All, no last year's yield",log_harvested_area,47.659,7.13
+Random Forest,"B. All, no last year's yield",is_season_B,33.871,3.421
 Random Forest,"B. All, no last year's yield",year_trend,0.0,0.0
-Random Forest,"B. All, no last year's yield",organic_fertilizer_pct_farmers,-0.11,0.722
-Random Forest,"B. All, no last year's yield",inorganic_fertilizer_pct_farmers,7.614,2.189
-Random Forest,"B. All, no last year's yield",irrigation_pct_farmers,0.096,1.331
-Random Forest,"B. All, no last year's yield",rainy_days,40.697,3.644
-Random Forest,"B. All, no last year's yield",max_dry_spell_days,-2.465,2.036
-Random Forest,"B. All, no last year's yield",tmax_mean_c,7.698,6.563
-Random Forest,"B. All, no last year's yield",rain_flowering_mm,-2.173,1.372
-Random Forest,"B. All, no last year's yield",dry_spell_flowering_days,2.197,0.956
-Random Forest,"B. All, no last year's yield",tmax_flowering_c,-1.64,2.452
-Gradient Boosting,"B. All, no last year's yield",log_harvested_area,49.72,7.894
-Gradient Boosting,"B. All, no last year's yield",is_season_B,15.932,2.192
+Random Forest,"B. All, no last year's yield",organic_fertilizer_pct_plots,0.671,0.79
+Random Forest,"B. All, no last year's yield",inorganic_fertilizer_pct_plots,9.733,3.343
+Random Forest,"B. All, no last year's yield",irrigation_pct_farmers,1.492,1.611
+Random Forest,"B. All, no last year's yield",rainy_days,43.535,3.686
+Random Forest,"B. All, no last year's yield",max_dry_spell_days,-1.047,2.489
+Random Forest,"B. All, no last year's yield",tmax_mean_c,7.193,4.752
+Random Forest,"B. All, no last year's yield",rain_flowering_mm,-0.963,1.182
+Random Forest,"B. All, no last year's yield",dry_spell_flowering_days,1.852,0.943
+Random Forest,"B. All, no last year's yield",tmax_flowering_c,2.451,3.096
+Gradient Boosting,"B. All, no last year's yield",log_harvested_area,41.574,6.784
+Gradient Boosting,"B. All, no last year's yield",is_season_B,20.78,2.284
 Gradient Boosting,"B. All, no last year's yield",year_trend,0.0,0.0
-Gradient Boosting,"B. All, no last year's yield",organic_fertilizer_pct_farmers,-1.091,1.503
-Gradient Boosting,"B. All, no last year's yield",inorganic_fertilizer_pct_farmers,12.321,3.056
-Gradient Boosting,"B. All, no last year's yield",irrigation_pct_farmers,0.838,1.818
-Gradient Boosting,"B. All, no last year's yield",rainy_days,61.496,8.513
-Gradient Boosting,"B. All, no last year's yield",max_dry_spell_days,-10.049,4.985
-Gradient Boosting,"B. All, no last year's yield",tmax_mean_c,1.808,5.652
-Gradient Boosting,"B. All, no last year's yield",rain_flowering_mm,-0.917,0.621
-Gradient Boosting,"B. All, no last year's yield",dry_spell_flowering_days,0.457,0.938
-Gradient Boosting,"B. All, no last year's yield",tmax_flowering_c,-3.021,5.294
-Random Forest,C. No climate,log_harvested_area,52.155,6.914
-Random Forest,C. No climate,is_season_B,79.097,7.037
+Gradient Boosting,"B. All, no last year's yield",organic_fertilizer_pct_plots,-0.474,0.468
+Gradient Boosting,"B. All, no last year's yield",inorganic_fertilizer_pct_plots,11.54,3.373
+Gradient Boosting,"B. All, no last year's yield",irrigation_pct_farmers,0.671,1.019
+Gradient Boosting,"B. All, no last year's yield",rainy_days,37.932,4.308
+Gradient Boosting,"B. All, no last year's yield",max_dry_spell_days,-2.791,3.114
+Gradient Boosting,"B. All, no last year's yield",tmax_mean_c,7.461,3.735
+Gradient Boosting,"B. All, no last year's yield",rain_flowering_mm,-1.482,0.501
+Gradient Boosting,"B. All, no last year's yield",dry_spell_flowering_days,1.589,0.506
+Gradient Boosting,"B. All, no last year's yield",tmax_flowering_c,4.355,4.632
+Random Forest,C. No climate,log_harvested_area,97.293,12.469
+Random Forest,C. No climate,is_season_B,103.693,8.938
 Random Forest,C. No climate,year_trend,0.0,0.0
-Random Forest,C. No climate,organic_fertilizer_pct_farmers,0.184,0.363
-Random Forest,C. No climate,inorganic_fertilizer_pct_farmers,9.049,2.129
-Random Forest,C. No climate,irrigation_pct_farmers,1.702,0.862
-Gradient Boosting,C. No climate,log_harvested_area,67.893,9.001
-Gradient Boosting,C. No climate,is_season_B,80.163,7.09
+Random Forest,C. No climate,organic_fertilizer_pct_plots,-0.49,3.416
+Random Forest,C. No climate,inorganic_fertilizer_pct_plots,16.492,7.155
+Random Forest,C. No climate,irrigation_pct_farmers,10.264,4.073
+Gradient Boosting,C. No climate,log_harvested_area,55.695,7.936
+Gradient Boosting,C. No climate,is_season_B,65.173,5.629
 Gradient Boosting,C. No climate,year_trend,0.0,0.0
-Gradient Boosting,C. No climate,organic_fertilizer_pct_farmers,0.748,1.364
-Gradient Boosting,C. No climate,inorganic_fertilizer_pct_farmers,16.903,3.711
-Gradient Boosting,C. No climate,irrigation_pct_farmers,2.442,1.275
+Gradient Boosting,C. No climate,organic_fertilizer_pct_plots,-1.225,1.142
+Gradient Boosting,C. No climate,inorganic_fertilizer_pct_plots,11.542,4.385
+Gradient Boosting,C. No climate,irrigation_pct_farmers,2.635,1.382
 Random Forest,D. Climate only,rainy_days,55.218,5.991
 Random Forest,D. Climate only,max_dry_spell_days,-10.1,3.215
 Random Forest,D. Climate only,tmax_mean_c,10.788,8.178
@@ -77,162 +77,162 @@ Gradient Boosting,D. Climate only,dry_spell_flowering_days,1.222,1.64
 Gradient Boosting,D. Climate only,tmax_flowering_c,1.154,6.489
 Gradient Boosting,D. Climate only,is_season_B,24.644,4.328
 Gradient Boosting,D. Climate only,year_trend,0.0,0.0
-Random Forest,E. All + district,log_harvested_area,74.979,9.158
-Random Forest,E. All + district,is_season_B,23.842,2.335
+Random Forest,E. All + district,log_harvested_area,59.141,7.542
+Random Forest,E. All + district,is_season_B,42.834,4.269
 Random Forest,E. All + district,year_trend,0.0,0.0
-Random Forest,E. All + district,organic_fertilizer_pct_farmers,-0.167,1.047
-Random Forest,E. All + district,inorganic_fertilizer_pct_farmers,8.278,3.139
-Random Forest,E. All + district,irrigation_pct_farmers,1.325,1.825
-Random Forest,E. All + district,rainy_days,73.252,7.422
-Random Forest,E. All + district,max_dry_spell_days,0.021,5.109
-Random Forest,E. All + district,tmax_mean_c,1.627,1.33
-Random Forest,E. All + district,rain_flowering_mm,-2.905,0.903
-Random Forest,E. All + district,dry_spell_flowering_days,2.884,1.212
-Random Forest,E. All + district,tmax_flowering_c,1.999,3.581
-Random Forest,E. All + district,district_Bugesera,0.101,0.096
-Random Forest,E. All + district,district_Burera,1.681,0.584
-Random Forest,E. All + district,district_Gakenke,0.019,0.048
-Random Forest,E. All + district,district_Gasabo,-0.057,0.364
-Random Forest,E. All + district,district_Gatsibo,0.011,0.121
-Random Forest,E. All + district,district_Gicumbi,-0.145,0.367
-Random Forest,E. All + district,district_Gisagara,5.845,1.277
-Random Forest,E. All + district,district_Huye,0.122,0.207
-Random Forest,E. All + district,district_Kamonyi,-0.051,0.037
-Random Forest,E. All + district,district_Karongi,-0.071,0.05
-Random Forest,E. All + district,district_Kayonza,-0.04,0.089
-Random Forest,E. All + district,district_Kicukiro,0.264,0.071
-Random Forest,E. All + district,district_Kirehe,38.97,9.855
-Random Forest,E. All + district,district_Muhanga,-0.188,0.043
-Random Forest,E. All + district,district_Musanze,0.469,0.268
-Random Forest,E. All + district,district_Ngoma,0.945,0.231
-Random Forest,E. All + district,district_Ngororero,2.566,2.514
-Random Forest,E. All + district,district_Nyabihu,-0.073,0.025
-Random Forest,E. All + district,district_Nyagatare,2.205,0.492
-Random Forest,E. All + district,district_Nyamagabe,-0.004,0.011
-Random Forest,E. All + district,district_Nyamasheke,0.257,0.4
-Random Forest,E. All + district,district_Nyanza,0.347,0.161
-Random Forest,E. All + district,district_Nyarugenge,0.03,0.063
-Random Forest,E. All + district,district_Nyaruguru,1.871,2.257
-Random Forest,E. All + district,district_Rubavu,1.946,1.481
-Random Forest,E. All + district,district_Ruhango,-0.017,0.094
-Random Forest,E. All + district,district_Rulindo,0.284,0.057
-Random Forest,E. All + district,district_Rusizi,-0.413,0.191
-Random Forest,E. All + district,district_Rutsiro,0.415,0.195
-Random Forest,E. All + district,district_Rwamagana,0.135,0.032
-Gradient Boosting,E. All + district,log_harvested_area,55.534,7.412
-Gradient Boosting,E. All + district,is_season_B,27.662,2.706
+Random Forest,E. All + district,organic_fertilizer_pct_plots,-0.577,1.052
+Random Forest,E. All + district,inorganic_fertilizer_pct_plots,7.375,4.098
+Random Forest,E. All + district,irrigation_pct_farmers,1.841,1.622
+Random Forest,E. All + district,rainy_days,59.449,6.06
+Random Forest,E. All + district,max_dry_spell_days,-3.164,5.251
+Random Forest,E. All + district,tmax_mean_c,4.368,2.634
+Random Forest,E. All + district,rain_flowering_mm,-2.069,1.034
+Random Forest,E. All + district,dry_spell_flowering_days,4.53,1.628
+Random Forest,E. All + district,tmax_flowering_c,0.497,2.792
+Random Forest,E. All + district,district_Bugesera,0.367,0.309
+Random Forest,E. All + district,district_Burera,1.639,0.552
+Random Forest,E. All + district,district_Gakenke,0.045,0.055
+Random Forest,E. All + district,district_Gasabo,0.142,0.453
+Random Forest,E. All + district,district_Gatsibo,0.08,0.221
+Random Forest,E. All + district,district_Gicumbi,-0.107,0.21
+Random Forest,E. All + district,district_Gisagara,3.734,1.364
+Random Forest,E. All + district,district_Huye,0.074,0.184
+Random Forest,E. All + district,district_Kamonyi,-0.077,0.076
+Random Forest,E. All + district,district_Karongi,-0.034,0.049
+Random Forest,E. All + district,district_Kayonza,-0.001,0.094
+Random Forest,E. All + district,district_Kicukiro,0.087,0.08
+Random Forest,E. All + district,district_Kirehe,27.899,6.951
+Random Forest,E. All + district,district_Muhanga,-0.224,0.057
+Random Forest,E. All + district,district_Musanze,0.324,0.134
+Random Forest,E. All + district,district_Ngoma,0.559,0.12
+Random Forest,E. All + district,district_Ngororero,2.628,3.132
+Random Forest,E. All + district,district_Nyabihu,0.095,0.023
+Random Forest,E. All + district,district_Nyagatare,4.426,0.79
+Random Forest,E. All + district,district_Nyamagabe,0.054,0.034
+Random Forest,E. All + district,district_Nyamasheke,0.366,0.497
+Random Forest,E. All + district,district_Nyanza,0.366,0.154
+Random Forest,E. All + district,district_Nyarugenge,0.077,0.092
+Random Forest,E. All + district,district_Nyaruguru,1.009,1.715
+Random Forest,E. All + district,district_Rubavu,1.787,0.976
+Random Forest,E. All + district,district_Ruhango,-0.006,0.032
+Random Forest,E. All + district,district_Rulindo,0.212,0.048
+Random Forest,E. All + district,district_Rusizi,-0.646,0.302
+Random Forest,E. All + district,district_Rutsiro,0.407,0.146
+Random Forest,E. All + district,district_Rwamagana,0.192,0.071
+Gradient Boosting,E. All + district,log_harvested_area,51.949,7.639
+Gradient Boosting,E. All + district,is_season_B,25.687,2.873
 Gradient Boosting,E. All + district,year_trend,0.0,0.0
-Gradient Boosting,E. All + district,organic_fertilizer_pct_farmers,-0.867,0.826
-Gradient Boosting,E. All + district,inorganic_fertilizer_pct_farmers,7.649,2.097
-Gradient Boosting,E. All + district,irrigation_pct_farmers,0.087,1.26
-Gradient Boosting,E. All + district,rainy_days,52.233,7.456
-Gradient Boosting,E. All + district,max_dry_spell_days,-6.114,4.581
-Gradient Boosting,E. All + district,tmax_mean_c,1.812,2.008
-Gradient Boosting,E. All + district,rain_flowering_mm,0.847,0.401
-Gradient Boosting,E. All + district,dry_spell_flowering_days,2.677,1.006
-Gradient Boosting,E. All + district,tmax_flowering_c,-3.303,2.976
-Gradient Boosting,E. All + district,district_Bugesera,0.411,0.219
-Gradient Boosting,E. All + district,district_Burera,0.0,0.0
+Gradient Boosting,E. All + district,organic_fertilizer_pct_plots,1.152,1.805
+Gradient Boosting,E. All + district,inorganic_fertilizer_pct_plots,5.181,2.353
+Gradient Boosting,E. All + district,irrigation_pct_farmers,0.676,1.057
+Gradient Boosting,E. All + district,rainy_days,47.512,6.648
+Gradient Boosting,E. All + district,max_dry_spell_days,-7.42,5.241
+Gradient Boosting,E. All + district,tmax_mean_c,-0.297,2.588
+Gradient Boosting,E. All + district,rain_flowering_mm,0.632,0.417
+Gradient Boosting,E. All + district,dry_spell_flowering_days,1.824,0.658
+Gradient Boosting,E. All + district,tmax_flowering_c,-3.118,3.659
+Gradient Boosting,E. All + district,district_Bugesera,0.461,0.219
+Gradient Boosting,E. All + district,district_Burera,0.201,0.148
 Gradient Boosting,E. All + district,district_Gakenke,0.0,0.0
-Gradient Boosting,E. All + district,district_Gasabo,-0.023,0.101
-Gradient Boosting,E. All + district,district_Gatsibo,0.027,0.038
-Gradient Boosting,E. All + district,district_Gicumbi,-0.088,0.206
-Gradient Boosting,E. All + district,district_Gisagara,2.225,1.266
+Gradient Boosting,E. All + district,district_Gasabo,0.023,0.273
+Gradient Boosting,E. All + district,district_Gatsibo,0.018,0.066
+Gradient Boosting,E. All + district,district_Gicumbi,-0.095,0.181
+Gradient Boosting,E. All + district,district_Gisagara,1.772,1.272
 Gradient Boosting,E. All + district,district_Huye,0.0,0.0
 Gradient Boosting,E. All + district,district_Kamonyi,0.0,0.0
 Gradient Boosting,E. All + district,district_Karongi,0.0,0.0
-Gradient Boosting,E. All + district,district_Kayonza,-0.1,0.157
+Gradient Boosting,E. All + district,district_Kayonza,-0.026,0.08
 Gradient Boosting,E. All + district,district_Kicukiro,0.0,0.0
-Gradient Boosting,E. All + district,district_Kirehe,20.538,5.137
+Gradient Boosting,E. All + district,district_Kirehe,16.651,4.216
 Gradient Boosting,E. All + district,district_Muhanga,0.0,0.0
-Gradient Boosting,E. All + district,district_Musanze,0.107,0.082
+Gradient Boosting,E. All + district,district_Musanze,0.122,0.08
 Gradient Boosting,E. All + district,district_Ngoma,0.0,0.0
-Gradient Boosting,E. All + district,district_Ngororero,2.943,2.619
+Gradient Boosting,E. All + district,district_Ngororero,2.784,2.669
 Gradient Boosting,E. All + district,district_Nyabihu,0.0,0.0
-Gradient Boosting,E. All + district,district_Nyagatare,1.656,0.438
+Gradient Boosting,E. All + district,district_Nyagatare,1.694,0.438
 Gradient Boosting,E. All + district,district_Nyamagabe,0.0,0.0
-Gradient Boosting,E. All + district,district_Nyamasheke,0.905,1.273
-Gradient Boosting,E. All + district,district_Nyanza,0.382,0.237
-Gradient Boosting,E. All + district,district_Nyarugenge,0.0,0.0
-Gradient Boosting,E. All + district,district_Nyaruguru,1.25,2.456
-Gradient Boosting,E. All + district,district_Rubavu,2.878,2.323
+Gradient Boosting,E. All + district,district_Nyamasheke,0.77,1.067
+Gradient Boosting,E. All + district,district_Nyanza,0.027,0.344
+Gradient Boosting,E. All + district,district_Nyarugenge,0.136,0.137
+Gradient Boosting,E. All + district,district_Nyaruguru,1.741,2.281
+Gradient Boosting,E. All + district,district_Rubavu,2.467,2.033
 Gradient Boosting,E. All + district,district_Ruhango,0.0,0.0
 Gradient Boosting,E. All + district,district_Rulindo,0.0,0.0
 Gradient Boosting,E. All + district,district_Rusizi,0.0,0.0
-Gradient Boosting,E. All + district,district_Rutsiro,0.149,0.152
-Gradient Boosting,E. All + district,district_Rwamagana,0.08,0.096
-Random Forest,F. No climate + district,log_harvested_area,106.132,11.15
-Random Forest,F. No climate + district,is_season_B,134.741,11.629
+Gradient Boosting,E. All + district,district_Rutsiro,0.0,0.0
+Gradient Boosting,E. All + district,district_Rwamagana,0.104,0.097
+Random Forest,F. No climate + district,log_harvested_area,101.57,12.183
+Random Forest,F. No climate + district,is_season_B,129.955,10.68
 Random Forest,F. No climate + district,year_trend,0.0,0.0
-Random Forest,F. No climate + district,organic_fertilizer_pct_farmers,-0.858,2.031
-Random Forest,F. No climate + district,inorganic_fertilizer_pct_farmers,15.043,5.851
-Random Forest,F. No climate + district,irrigation_pct_farmers,9.073,3.782
-Random Forest,F. No climate + district,district_Bugesera,0.425,0.641
-Random Forest,F. No climate + district,district_Burera,1.323,0.435
-Random Forest,F. No climate + district,district_Gakenke,0.1,0.133
-Random Forest,F. No climate + district,district_Gasabo,-0.606,1.199
-Random Forest,F. No climate + district,district_Gatsibo,-0.122,0.207
-Random Forest,F. No climate + district,district_Gicumbi,-0.337,0.45
-Random Forest,F. No climate + district,district_Gisagara,8.804,1.478
-Random Forest,F. No climate + district,district_Huye,0.06,0.156
-Random Forest,F. No climate + district,district_Kamonyi,0.032,0.063
-Random Forest,F. No climate + district,district_Karongi,-0.14,0.238
-Random Forest,F. No climate + district,district_Kayonza,-0.187,0.304
-Random Forest,F. No climate + district,district_Kicukiro,1.653,0.41
-Random Forest,F. No climate + district,district_Kirehe,46.726,12.308
-Random Forest,F. No climate + district,district_Muhanga,-0.447,0.11
-Random Forest,F. No climate + district,district_Musanze,4.167,1.149
-Random Forest,F. No climate + district,district_Ngoma,3.054,0.535
-Random Forest,F. No climate + district,district_Ngororero,4.062,3.765
-Random Forest,F. No climate + district,district_Nyabihu,0.394,0.223
-Random Forest,F. No climate + district,district_Nyagatare,8.361,2.231
-Random Forest,F. No climate + district,district_Nyamagabe,-0.001,0.055
-Random Forest,F. No climate + district,district_Nyamasheke,0.254,0.572
-Random Forest,F. No climate + district,district_Nyanza,0.287,0.343
-Random Forest,F. No climate + district,district_Nyarugenge,0.362,0.302
-Random Forest,F. No climate + district,district_Nyaruguru,1.279,1.458
-Random Forest,F. No climate + district,district_Rubavu,3.32,3.029
-Random Forest,F. No climate + district,district_Ruhango,-0.009,0.275
-Random Forest,F. No climate + district,district_Rulindo,0.333,0.071
-Random Forest,F. No climate + district,district_Rusizi,-0.335,0.269
-Random Forest,F. No climate + district,district_Rutsiro,1.093,0.579
-Random Forest,F. No climate + district,district_Rwamagana,1.199,0.285
-Gradient Boosting,F. No climate + district,log_harvested_area,95.037,12.359
-Gradient Boosting,F. No climate + district,is_season_B,115.515,10.703
+Random Forest,F. No climate + district,organic_fertilizer_pct_plots,-0.328,2.876
+Random Forest,F. No climate + district,inorganic_fertilizer_pct_plots,13.377,5.549
+Random Forest,F. No climate + district,irrigation_pct_farmers,12.916,4.324
+Random Forest,F. No climate + district,district_Bugesera,0.469,0.424
+Random Forest,F. No climate + district,district_Burera,1.856,0.599
+Random Forest,F. No climate + district,district_Gakenke,0.305,0.162
+Random Forest,F. No climate + district,district_Gasabo,-0.413,0.915
+Random Forest,F. No climate + district,district_Gatsibo,-0.183,0.313
+Random Forest,F. No climate + district,district_Gicumbi,-0.28,0.354
+Random Forest,F. No climate + district,district_Gisagara,8.047,1.566
+Random Forest,F. No climate + district,district_Huye,0.047,0.187
+Random Forest,F. No climate + district,district_Kamonyi,-0.085,0.129
+Random Forest,F. No climate + district,district_Karongi,-0.165,0.193
+Random Forest,F. No climate + district,district_Kayonza,0.139,0.268
+Random Forest,F. No climate + district,district_Kicukiro,1.067,0.37
+Random Forest,F. No climate + district,district_Kirehe,38.952,10.632
+Random Forest,F. No climate + district,district_Muhanga,0.041,0.059
+Random Forest,F. No climate + district,district_Musanze,3.66,1.026
+Random Forest,F. No climate + district,district_Ngoma,1.615,0.304
+Random Forest,F. No climate + district,district_Ngororero,3.6,4.557
+Random Forest,F. No climate + district,district_Nyabihu,0.748,0.128
+Random Forest,F. No climate + district,district_Nyagatare,11.733,2.608
+Random Forest,F. No climate + district,district_Nyamagabe,0.051,0.072
+Random Forest,F. No climate + district,district_Nyamasheke,0.566,0.91
+Random Forest,F. No climate + district,district_Nyanza,-0.031,0.744
+Random Forest,F. No climate + district,district_Nyarugenge,0.335,0.374
+Random Forest,F. No climate + district,district_Nyaruguru,0.726,1.694
+Random Forest,F. No climate + district,district_Rubavu,3.804,2.724
+Random Forest,F. No climate + district,district_Ruhango,0.044,0.108
+Random Forest,F. No climate + district,district_Rulindo,0.31,0.133
+Random Forest,F. No climate + district,district_Rusizi,-0.643,0.332
+Random Forest,F. No climate + district,district_Rutsiro,0.881,0.433
+Random Forest,F. No climate + district,district_Rwamagana,0.951,0.345
+Gradient Boosting,F. No climate + district,log_harvested_area,82.704,10.323
+Gradient Boosting,F. No climate + district,is_season_B,90.81,7.805
 Gradient Boosting,F. No climate + district,year_trend,0.0,0.0
-Gradient Boosting,F. No climate + district,organic_fertilizer_pct_farmers,-1.127,2.792
-Gradient Boosting,F. No climate + district,inorganic_fertilizer_pct_farmers,15.946,6.638
-Gradient Boosting,F. No climate + district,irrigation_pct_farmers,5.324,4.641
-Gradient Boosting,F. No climate + district,district_Bugesera,0.389,0.341
-Gradient Boosting,F. No climate + district,district_Burera,1.335,0.58
-Gradient Boosting,F. No climate + district,district_Gakenke,0.201,0.319
-Gradient Boosting,F. No climate + district,district_Gasabo,-0.128,1.289
-Gradient Boosting,F. No climate + district,district_Gatsibo,-0.599,1.107
-Gradient Boosting,F. No climate + district,district_Gicumbi,-0.692,1.27
-Gradient Boosting,F. No climate + district,district_Gisagara,5.634,1.568
-Gradient Boosting,F. No climate + district,district_Huye,0.674,0.288
+Gradient Boosting,F. No climate + district,organic_fertilizer_pct_plots,0.692,3.392
+Gradient Boosting,F. No climate + district,inorganic_fertilizer_pct_plots,9.488,3.791
+Gradient Boosting,F. No climate + district,irrigation_pct_farmers,4.22,2.139
+Gradient Boosting,F. No climate + district,district_Bugesera,0.438,0.219
+Gradient Boosting,F. No climate + district,district_Burera,0.71,0.42
+Gradient Boosting,F. No climate + district,district_Gakenke,0.0,0.0
+Gradient Boosting,F. No climate + district,district_Gasabo,0.077,0.72
+Gradient Boosting,F. No climate + district,district_Gatsibo,-0.095,0.29
+Gradient Boosting,F. No climate + district,district_Gicumbi,-0.303,0.435
+Gradient Boosting,F. No climate + district,district_Gisagara,3.064,1.377
+Gradient Boosting,F. No climate + district,district_Huye,0.0,0.0
 Gradient Boosting,F. No climate + district,district_Kamonyi,0.0,0.0
-Gradient Boosting,F. No climate + district,district_Karongi,-0.298,0.343
-Gradient Boosting,F. No climate + district,district_Kayonza,-0.527,0.317
-Gradient Boosting,F. No climate + district,district_Kicukiro,0.284,0.436
-Gradient Boosting,F. No climate + district,district_Kirehe,43.055,13.111
-Gradient Boosting,F. No climate + district,district_Muhanga,0.0,0.0
-Gradient Boosting,F. No climate + district,district_Musanze,4.068,2.281
-Gradient Boosting,F. No climate + district,district_Ngoma,0.0,0.0
-Gradient Boosting,F. No climate + district,district_Ngororero,2.413,2.803
-Gradient Boosting,F. No climate + district,district_Nyabihu,0.138,0.215
-Gradient Boosting,F. No climate + district,district_Nyagatare,7.045,2.2
+Gradient Boosting,F. No climate + district,district_Karongi,0.0,0.0
+Gradient Boosting,F. No climate + district,district_Kayonza,-0.089,0.202
+Gradient Boosting,F. No climate + district,district_Kicukiro,0.0,0.0
+Gradient Boosting,F. No climate + district,district_Kirehe,25.117,7.389
+Gradient Boosting,F. No climate + district,district_Muhanga,-0.001,0.004
+Gradient Boosting,F. No climate + district,district_Musanze,1.41,0.762
+Gradient Boosting,F. No climate + district,district_Ngoma,0.025,0.029
+Gradient Boosting,F. No climate + district,district_Ngororero,4.099,3.46
+Gradient Boosting,F. No climate + district,district_Nyabihu,-0.054,0.039
+Gradient Boosting,F. No climate + district,district_Nyagatare,4.163,1.224
 Gradient Boosting,F. No climate + district,district_Nyamagabe,0.0,0.0
-Gradient Boosting,F. No climate + district,district_Nyamasheke,1.164,2.113
-Gradient Boosting,F. No climate + district,district_Nyanza,3.333,3.336
-Gradient Boosting,F. No climate + district,district_Nyarugenge,0.829,0.637
-Gradient Boosting,F. No climate + district,district_Nyaruguru,2.408,3.114
-Gradient Boosting,F. No climate + district,district_Rubavu,3.252,5.438
+Gradient Boosting,F. No climate + district,district_Nyamasheke,0.526,1.776
+Gradient Boosting,F. No climate + district,district_Nyanza,0.561,0.603
+Gradient Boosting,F. No climate + district,district_Nyarugenge,0.0,0.0
+Gradient Boosting,F. No climate + district,district_Nyaruguru,0.976,2.237
+Gradient Boosting,F. No climate + district,district_Rubavu,4.055,3.305
 Gradient Boosting,F. No climate + district,district_Ruhango,0.0,0.0
-Gradient Boosting,F. No climate + district,district_Rulindo,0.0,0.0
-Gradient Boosting,F. No climate + district,district_Rusizi,-0.046,0.607
-Gradient Boosting,F. No climate + district,district_Rutsiro,0.697,0.578
-Gradient Boosting,F. No climate + district,district_Rwamagana,1.555,0.991
+Gradient Boosting,F. No climate + district,district_Rulindo,0.004,0.024
+Gradient Boosting,F. No climate + district,district_Rusizi,0.022,0.164
+Gradient Boosting,F. No climate + district,district_Rutsiro,0.001,0.032
+Gradient Boosting,F. No climate + district,district_Rwamagana,0.533,0.256
 Random Forest,G. Climate only + district,rainy_days,70.218,8.05
 Random Forest,G. Climate only + district,max_dry_spell_days,-10.31,6.721
 Random Forest,G. Climate only + district,tmax_mean_c,6.753,5.611

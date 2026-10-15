@@ -1,0 +1,7 @@
+model,feature_set,RMSE,MAE,MAPE_%,R2,RMSE_fold_mean,RMSE_fold_sd
+Random Forest,"B. All, no last year's yield",321.386,239.127,18.903,0.327,319.931,34.156
+Gradient Boosting,"B. All, no last year's yield",324.514,242.985,19.073,0.314,323.463,29.186
+Baseline: same year-season average (training districts),-,325.75,243.609,19.036,0.309,324.072,36.921
+Ridge,"B. All, no last year's yield",335.524,255.381,20.134,0.267,334.34,31.49
+Baseline: season average (training districts),-,340.2,256.023,20.334,0.246,337.598,46.948
+Baseline: same year-season province average (training districts),-,344.833,263.643,20.49,0.225,343.894,28.427

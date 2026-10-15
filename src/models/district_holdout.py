@@ -86,7 +86,7 @@ def main():
         columns = baselines(train, test)
         for model_name, (estimator, grid) in make_models().items():
             search = GridSearchCV(estimator, grid,
-                                  cv=GroupKFold(n_splits=INNER_FOLDS).split(train, groups=train["district"]),
+                                  cv=list(GroupKFold(n_splits=INNER_FOLDS).split(train, groups=train["district"])),
                                   scoring="neg_root_mean_squared_error", n_jobs=-1)
             search.fit(train[FEATURES], train[TARGET])
             columns[model_name] = search.best_estimator_.predict(test[FEATURES])

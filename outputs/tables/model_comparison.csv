@@ -2,33 +2,33 @@ model,feature_set,seasons,RMSE,MAE,MAPE_%,R2,n_train
 Baseline: season average,-,-,367.443,267.281,17.248,0.323,
 Baseline: district-season average,-,-,313.413,229.864,14.581,0.508,
 Baseline: same as last year,-,-,210.37,142.571,9.037,0.778,
-Ridge,A. All + last year's yield,pooled,271.547,205.532,13.213,0.63,300.0
-Ridge,A. All + last year's yield,separate,222.863,154.976,9.837,0.751,300.0
-Random Forest,A. All + last year's yield,pooled,245.008,172.801,10.77,0.699,300.0
-Random Forest,A. All + last year's yield,separate,247.639,167.479,10.058,0.693,300.0
-Gradient Boosting,A. All + last year's yield,pooled,246.042,190.036,12.703,0.697,300.0
-Gradient Boosting,A. All + last year's yield,separate,234.131,176.704,11.26,0.725,300.0
-Ridge,"B. All, no last year's yield",pooled,337.876,251.924,17.57,0.428,360.0
-Random Forest,"B. All, no last year's yield",pooled,338.96,259.755,17.747,0.424,360.0
-Gradient Boosting,"B. All, no last year's yield",pooled,348.873,274.153,19.294,0.39,360.0
-Ridge,C. No climate,pooled,336.587,249.92,17.179,0.432,360.0
-Random Forest,C. No climate,pooled,339.7,254.246,17.102,0.422,360.0
-Gradient Boosting,C. No climate,pooled,319.308,240.802,16.436,0.489,360.0
+Ridge,A. All + last year's yield,pooled,273.184,209.451,13.878,0.626,300.0
+Ridge,A. All + last year's yield,separate,222.922,160.385,10.528,0.751,300.0
+Random Forest,A. All + last year's yield,pooled,249.407,176.593,11.016,0.688,300.0
+Random Forest,A. All + last year's yield,separate,254.657,171.669,10.149,0.675,300.0
+Gradient Boosting,A. All + last year's yield,pooled,246.897,194.128,13.049,0.695,300.0
+Gradient Boosting,A. All + last year's yield,separate,242.604,183.827,11.605,0.705,300.0
+Ridge,"B. All, no last year's yield",pooled,346.899,264.657,19.109,0.397,360.0
+Random Forest,"B. All, no last year's yield",pooled,334.322,257.151,17.369,0.44,360.0
+Gradient Boosting,"B. All, no last year's yield",pooled,349.738,276.45,19.203,0.387,360.0
+Ridge,C. No climate,pooled,346.349,264.624,18.874,0.399,360.0
+Random Forest,C. No climate,pooled,303.946,230.283,15.555,0.537,360.0
+Gradient Boosting,C. No climate,pooled,347.058,273.262,18.663,0.396,360.0
 Ridge,D. Climate only,pooled,368.183,278.376,19.285,0.321,360.0
 Random Forest,D. Climate only,pooled,377.753,285.064,19.322,0.285,360.0
 Gradient Boosting,D. Climate only,pooled,389.235,300.873,20.642,0.241,360.0
-Ridge,E. All + district,pooled,313.964,244.574,17.115,0.506,360.0
-Ridge,E. All + district,separate,300.545,228.863,15.448,0.547,360.0
-Random Forest,E. All + district,pooled,286.224,221.942,14.765,0.589,360.0
-Random Forest,E. All + district,separate,285.361,222.904,15.157,0.592,360.0
-Gradient Boosting,E. All + district,pooled,321.885,252.779,17.247,0.481,360.0
-Gradient Boosting,E. All + district,separate,285.522,216.286,13.864,0.591,360.0
-Ridge,F. No climate + district,pooled,318.406,245.423,16.759,0.492,360.0
-Ridge,F. No climate + district,separate,296.548,220.533,14.673,0.559,360.0
-Random Forest,F. No climate + district,pooled,248.094,190.23,11.96,0.692,360.0
-Random Forest,F. No climate + district,separate,239.328,183.442,11.464,0.713,360.0
-Gradient Boosting,F. No climate + district,pooled,272.922,210.262,13.642,0.627,360.0
-Gradient Boosting,F. No climate + district,separate,240.387,180.42,11.238,0.71,360.0
+Ridge,E. All + district,pooled,319.932,253.27,18.375,0.487,360.0
+Ridge,E. All + district,separate,303.401,233.556,16.108,0.539,360.0
+Random Forest,E. All + district,pooled,293.29,232.256,15.637,0.569,360.0
+Random Forest,E. All + district,separate,286.841,222.633,14.614,0.588,360.0
+Gradient Boosting,E. All + district,pooled,331.043,261.591,17.91,0.451,360.0
+Gradient Boosting,E. All + district,separate,296.072,230.73,15.189,0.561,360.0
+Ridge,F. No climate + district,pooled,322.244,254.888,18.059,0.48,360.0
+Ridge,F. No climate + district,separate,302.583,229.943,15.692,0.541,360.0
+Random Forest,F. No climate + district,pooled,256.631,206.287,13.698,0.67,360.0
+Random Forest,F. No climate + district,separate,252.568,204.12,13.518,0.68,360.0
+Gradient Boosting,F. No climate + district,pooled,293.511,238.058,16.173,0.568,360.0
+Gradient Boosting,F. No climate + district,separate,275.942,217.082,14.178,0.618,360.0
 Ridge,G. Climate only + district,pooled,326.89,254.016,17.459,0.465,360.0
 Random Forest,G. Climate only + district,pooled,336.041,253.41,17.163,0.434,360.0
 Gradient Boosting,G. Climate only + district,pooled,328.433,262.218,17.637,0.459,360.0

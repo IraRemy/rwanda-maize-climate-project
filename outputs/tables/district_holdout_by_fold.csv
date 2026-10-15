@@ -1,0 +1,31 @@
+fold,held_out_districts,model,RMSE,MAE,MAPE_%,R2
+1,"Gatsibo, Karongi, Musanze, Nyamagabe, Rubavu, Rwamagana",Baseline: season average (training districts),305.868,229.876,15.602,0.099
+1,"Gatsibo, Karongi, Musanze, Nyamagabe, Rubavu, Rwamagana",Baseline: same year-season average (training districts),300.805,221.388,14.771,0.129
+1,"Gatsibo, Karongi, Musanze, Nyamagabe, Rubavu, Rwamagana",Baseline: same year-season province average (training districts),334.544,264.61,18.299,-0.078
+1,"Gatsibo, Karongi, Musanze, Nyamagabe, Rubavu, Rwamagana",Ridge,316.033,238.841,16.406,0.038
+1,"Gatsibo, Karongi, Musanze, Nyamagabe, Rubavu, Rwamagana",Random Forest,284.047,211.592,14.624,0.223
+1,"Gatsibo, Karongi, Musanze, Nyamagabe, Rubavu, Rwamagana",Gradient Boosting,288.623,212.491,14.675,0.198
+2,"Gasabo, Kamonyi, Muhanga, Nyagatare, Nyaruguru, Rutsiro",Baseline: season average (training districts),390.935,282.486,21.077,0.157
+2,"Gasabo, Kamonyi, Muhanga, Nyagatare, Nyaruguru, Rutsiro",Baseline: same year-season average (training districts),371.295,271.37,20.397,0.24
+2,"Gasabo, Kamonyi, Muhanga, Nyagatare, Nyaruguru, Rutsiro",Baseline: same year-season province average (training districts),355.157,259.517,19.142,0.305
+2,"Gasabo, Kamonyi, Muhanga, Nyagatare, Nyaruguru, Rutsiro",Ridge,356.329,253.902,18.305,0.3
+2,"Gasabo, Kamonyi, Muhanga, Nyagatare, Nyaruguru, Rutsiro",Random Forest,344.276,250.484,18.205,0.347
+2,"Gasabo, Kamonyi, Muhanga, Nyagatare, Nyaruguru, Rutsiro",Gradient Boosting,339.784,245.661,17.538,0.364
+3,"Gakenke, Huye, Kirehe, Nyabihu, Nyarugenge, Rusizi",Baseline: season average (training districts),386.582,289.747,22.375,0.125
+3,"Gakenke, Huye, Kirehe, Nyabihu, Nyarugenge, Rusizi",Baseline: same year-season average (training districts),355.897,251.749,19.133,0.258
+3,"Gakenke, Huye, Kirehe, Nyabihu, Nyarugenge, Rusizi",Baseline: same year-season province average (training districts),337.836,233.596,17.195,0.332
+3,"Gakenke, Huye, Kirehe, Nyabihu, Nyarugenge, Rusizi",Ridge,376.98,282.581,21.658,0.168
+3,"Gakenke, Huye, Kirehe, Nyabihu, Nyarugenge, Rusizi",Random Forest,366.414,259.26,19.562,0.214
+3,"Gakenke, Huye, Kirehe, Nyabihu, Nyarugenge, Rusizi",Gradient Boosting,364.046,264.243,19.92,0.224
+4,"Burera, Gisagara, Kicukiro, Ngororero, Nyanza, Rulindo",Baseline: season average (training districts),296.228,228.675,18.909,0.419
+4,"Burera, Gisagara, Kicukiro, Ngororero, Nyanza, Rulindo",Baseline: same year-season average (training districts),288.671,224.904,18.238,0.448
+4,"Burera, Gisagara, Kicukiro, Ngororero, Nyanza, Rulindo",Baseline: same year-season province average (training districts),307.413,236.845,18.555,0.374
+4,"Burera, Gisagara, Kicukiro, Ngororero, Nyanza, Rulindo",Ridge,299.847,237.948,19.053,0.404
+4,"Burera, Gisagara, Kicukiro, Ngororero, Nyanza, Rulindo",Random Forest,299.724,229.96,18.838,0.405
+4,"Burera, Gisagara, Kicukiro, Ngororero, Nyanza, Rulindo",Gradient Boosting,308.146,241.57,19.678,0.371
+5,"Bugesera, Gicumbi, Kayonza, Ngoma, Nyamasheke, Ruhango",Baseline: season average (training districts),308.377,249.334,23.708,0.31
+5,"Bugesera, Gicumbi, Kayonza, Ngoma, Nyamasheke, Ruhango",Baseline: same year-season average (training districts),303.693,248.636,22.641,0.331
+5,"Bugesera, Gicumbi, Kayonza, Ngoma, Nyamasheke, Ruhango",Baseline: same year-season province average (training districts),384.52,323.647,29.257,-0.073
+5,"Bugesera, Gicumbi, Kayonza, Ngoma, Nyamasheke, Ruhango",Ridge,322.509,263.635,25.251,0.245
+5,"Bugesera, Gicumbi, Kayonza, Ngoma, Nyamasheke, Ruhango",Random Forest,305.191,244.341,23.286,0.324
+5,"Bugesera, Gicumbi, Kayonza, Ngoma, Nyamasheke, Ruhango",Gradient Boosting,316.714,250.959,23.553,0.272
