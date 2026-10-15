@@ -43,6 +43,8 @@ from content.references import REFERENCES                  # noqa: E402
 TEMPLATE = HERE / "template" / "Smart_Computing_Thesis_Template_2026.dotx"
 OUTPUT = ROOT / "reports" / "final" / "Thesis_Draft_v1.docx"
 
+TNR = ('<w:rFonts w:ascii="Times New Roman" w:eastAsia="Times New Roman" '
+       'w:hAnsi="Times New Roman" w:cs="Times New Roman"/>')
 TEXT_WIDTH = 8700          # usable width in twips (A4, left 1758, right 1440)
 CHAPTERS = [CH1, CH2, CH3, CH4, CH5, CH6]
 
@@ -120,7 +122,7 @@ def run(text, bold=False, italic=False, code=False, highlight=False, size=None, 
     if code:
         props.append('<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>')
     else:
-        props.append('<w:rFonts w:cs="Times New Roman"/>')
+        props.append(TNR)
     if bold:
         props.append("<w:b/><w:bCs/>")
     if italic:
@@ -290,6 +292,7 @@ def csv_table(spec, chapter, number):
         row = []
         for column in spec["columns"]:
             value = record.get(column, "")
+            value = spec.get("value_map", {}).get(column, {}).get(value, value)
             fmt = spec["number_format"].get(column)
             if fmt and value not in ("", None):
                 value = fmt.format(float(value))
@@ -475,6 +478,28 @@ def reference_section():
     return "".join(out)
 
 
+def force_times_new_roman(work):
+    """Use Times New Roman everywhere (department rule), except the Courier New code listings.
+
+    The template's theme font is Malgun Gothic and its cover title is Palatino Linotype, so theme
+    and explicit font references in the document, styles, headers and footers are all replaced.
+    """
+    rfonts = re.compile(r"<w:rFonts[^>]*/>")
+    keep = ("Courier New", "Wingdings", "Symbol")          # code listings and bullet glyphs
+    keep_code = lambda m: m.group(0) if any(f in m.group(0) for f in keep) else TNR
+    parts = ["document.xml", "styles.xml", "numbering.xml"]
+    parts += [p.name for p in (work / "word").glob("header*.xml")]
+    parts += [p.name for p in (work / "word").glob("footer*.xml")]
+    for name in parts:
+        path = work / "word" / name
+        if path.exists():
+            path.write_text(rfonts.sub(keep_code, path.read_text(encoding="utf-8")), encoding="utf-8")
+    for theme in (work / "word" / "theme").glob("*.xml"):
+        xml = theme.read_text(encoding="utf-8")
+        xml = re.sub(r'<a:latin typeface="[^"]*"', '<a:latin typeface="Times New Roman"', xml)
+        theme.write_text(xml, encoding="utf-8")
+
+
 # =============================================================================
 # 6. ASSEMBLE
 # =============================================================================
@@ -519,6 +544,8 @@ def main():
 
     document = document[:body_start] + "".join(parts) + document[body_end:]
     (work / "word" / "document.xml").write_text(document, encoding="utf-8")
+
+    force_times_new_roman(work)
 
     # images and relationships
     rels_path = work / "word" / "_rels" / "document.xml.rels"

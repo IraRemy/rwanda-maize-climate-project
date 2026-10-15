@@ -56,7 +56,8 @@ def CODEFILE(path):      # code listing read from a project file at build time
     return ("codefile", path)
 
 
-def CSVTABLE(caption, path, columns, headers, widths, label, number_format=None):
+def CSVTABLE(caption, path, columns, headers, widths, label, number_format=None, value_map=None):
     """Table read from a CSV file at build time (used for the full results in the appendix)."""
     return ("csvtable", {"caption": caption, "path": path, "columns": columns, "headers": headers,
-                         "widths": widths, "label": label, "number_format": number_format or {}})
+                         "widths": widths, "label": label, "number_format": number_format or {},
+                         "value_map": value_map or {}})

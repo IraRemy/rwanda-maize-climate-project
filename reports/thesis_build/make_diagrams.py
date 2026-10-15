@@ -30,7 +30,7 @@ GREY_LIGHT = "#efeeea"
 INK = "#0b0b0b"
 INK_SOFT = "#52514e"
 
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10})
+plt.rcParams.update({"font.family": "Times New Roman", "font.size": 10.5})
 
 
 def box(ax, x, y, w, h, title, lines=(), face=BLUE_LIGHT, edge=BLUE, title_size=10.5):
@@ -83,19 +83,20 @@ def pipeline_architecture():
         [], ORANGE_LIGHT, ORANGE, 9.5)
 
     # integration stages
-    box(ax, 0.5, 2.35, 3.1, 1.15, "1. SAS cleaning", ["find tables, fix names,", "text numbers -> numeric"])
-    box(ax, 3.9, 2.35, 3.3, 1.15, "2. Climate cleaning + merge", ["Kelvin -> °C, seasons A/B,", "one-to-one join"])
-    box(ax, 7.5, 2.35, 3.3, 1.15, "3. Feature building", ["lag yield, flowering climate,", "quality checks (480 rows)"])
+    box(ax, 0.5, 2.35, 2.35, 1.15, "1. SAS cleaning", ["table map, 4 readers,", "names, Yes/No repair"], title_size=10)
+    box(ax, 3.15, 2.35, 2.35, 1.15, "2. Climate + merge", ["Kelvin -> °C, seasons,", "one-to-one join"], title_size=10)
+    box(ax, 5.8, 2.35, 2.35, 1.15, "3. Features", ["lag yield, flowering", "climate, log area"], title_size=10)
+    box(ax, 8.45, 2.35, 2.35, 1.15, "4. Validate", ["23 checks; stops the", "run if any fails"], ORANGE_LIGHT, ORANGE, 10)
 
     # analysis
-    box(ax, 0.5, 0.6, 3.1, 1.1, "4-6. ML models", ["Ridge, RF, GB vs baselines,", "rolling check, bootstrap"],
+    box(ax, 0.5, 0.6, 3.1, 1.1, "5-8. ML evaluation", ["unseen years, rolling check,", "bootstrap, unseen districts"],
         BLUE_LIGHT, BLUE, 10)
-    box(ax, 3.9, 0.6, 3.3, 1.1, "7. Panel regression", ["district + year-season", "effects, clustered SE"],
+    box(ax, 3.9, 0.6, 3.3, 1.1, "9. Panel regression", ["district + year-season", "effects, clustered SE"],
         BLUE_LIGHT, BLUE, 10)
-    box(ax, 7.5, 0.6, 3.3, 1.1, "8. Figures and maps", ["7 figures for the thesis"], BLUE_LIGHT, BLUE, 10)
+    box(ax, 7.5, 0.6, 3.3, 1.1, "10. Figures and maps", ["7 figures for the thesis"], BLUE_LIGHT, BLUE, 10)
 
-    ax.text(5.65, 0.2, "outputs/tables/*.csv  ·  outputs/figures/*.png  ·  data/processed/*.csv",
-            ha="center", fontsize=9, color=INK_SOFT)
+    ax.text(5.65, 0.2, "outputs/dataset/  ·  outputs/tables/  ·  outputs/figures/  ·  data/processed/",
+            ha="center", fontsize=9.5, color=INK_SOFT)
 
     # arrows: sources
     arrow(ax, (1.7, 5.9), (1.7, 4.4))
@@ -104,14 +105,14 @@ def pipeline_architecture():
     arrow(ax, (9.7, 5.9), (7.8, 5.35))
     arrow(ax, (6.1, 4.75), (6.1, 4.4))
     # verify -> stages
-    arrow(ax, (2.05, 3.75), (2.05, 3.5))
-    arrow(ax, (5.55, 3.75), (5.55, 3.5))
+    arrow(ax, (1.675, 3.75), (1.675, 3.5))
+    arrow(ax, (4.325, 3.75), (4.325, 3.5))
     # stage chain
-    arrow(ax, (3.6, 2.92), (3.9, 2.92))
-    arrow(ax, (7.2, 2.92), (7.5, 2.92))
-    # features -> analysis
-    ax.plot([9.15, 9.15], [2.35, 2.0], color=INK_SOFT, lw=1.4)
-    ax.plot([2.05, 9.15], [2.0, 2.0], color=INK_SOFT, lw=1.4)
+    for x in (2.85, 5.5, 8.15):
+        arrow(ax, (x, 2.92), (x + 0.3, 2.92))
+    # validate -> analysis
+    ax.plot([9.625, 9.625], [2.35, 2.0], color=INK_SOFT, lw=1.4)
+    ax.plot([2.05, 9.625], [2.0, 2.0], color=INK_SOFT, lw=1.4)
     for x in (2.05, 5.55, 9.15):
         arrow(ax, (x, 2.0), (x, 1.7))
 
@@ -190,7 +191,7 @@ def data_model():
 
     table(0.3, 6.2, 3.2, "SAS clean (480 rows)",
           ["PK district, year, season", "maize_yield_kg_ha", "maize_harvested_area_ha",
-           "organic_fertilizer_pct_farmers", "inorganic_fertilizer_pct_farmers", "irrigation_pct_farmers"])
+           "organic_fertilizer_pct_plots", "inorganic_fertilizer_pct_plots", "irrigation_pct_farmers"])
     table(0.3, 3.1, 3.2, "Climate daily (164,370 rows)",
           ["PK district, date", "rain_mm", "tmax_c, tmin_c, tavg_c"], GREY_LIGHT, GREY)
     table(3.9, 3.1, 3.2, "Climate seasonal (per season)",
@@ -203,7 +204,7 @@ def data_model():
            "  practices, log area,", "  climate (season + flowering),", "  season, trend, last-year yield"],
           ORANGE_LIGHT, ORANGE)
     table(7.5, 2.6, 3.2, "Outputs",
-          ["model_comparison.csv", "rolling_check.csv", "panel_*.csv", "figures/*.png"], BLUE_LIGHT, BLUE)
+          ["dataset/ + logs, 23 checks", "model_comparison.csv", "district_holdout.csv", "panel_*.csv, figures"], BLUE_LIGHT, BLUE)
 
     arrow(ax, (3.5, 3.1 - 1.36), (3.9, 3.1 - 1.36))
     pass
@@ -234,6 +235,7 @@ def gantt():
         ("Model training and evaluation", "2026-07-20", "2026-09-11"),
         ("Panel regression and robustness", "2026-08-24", "2026-09-18"),
         ("Pipeline runner, tests, reproducibility", "2026-09-07", "2026-10-09"),
+        ("Validation stage, unseen-district test", "2026-10-05", "2026-10-16"),
         ("Thesis writing", "2026-09-21", "2026-11-27"),
         ("Revision and submission", "2026-11-23", "2026-12-10"),
     ]
