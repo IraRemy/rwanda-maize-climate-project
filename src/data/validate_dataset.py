@@ -214,8 +214,9 @@ def main():
         "definition_check.csv": definition_check(master),
         "validation_checks.csv": pd.DataFrame(CHECKS),
     }
+    # Delivered copies use 2 decimals throughout; data/processed keeps full precision for the models
     for name, table in outputs.items():
-        table.to_csv(OUT / name, index=False)
+        table.round(2).to_csv(OUT / name, index=False)
     for name in ["sas_extraction_log.csv", "sas_value_repairs.csv", "district_name_mapping.csv",
                  "sas_data_quality_report.csv", "climate_quality_log.csv", "climate_season_completeness.csv"]:
         shutil.copy(PROCESSED / name, OUT / "logs" / name)
