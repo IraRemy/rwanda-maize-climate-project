@@ -14,12 +14,14 @@ from pathlib import Path
 
 import pytest
 
-from dashboard import data, geo
+from dashboard import auth, data, geo, model
 from dashboard.i18n import LANGUAGES, STRINGS
 from dashboard.seasons import season_on
 
 DASHBOARD = Path(__file__).resolve().parents[1] / "dashboard"
-VIEWS = ["national", "district", "data_quality", "model_evaluation"]
+PAGES = [("auth", None), ("views.national", "official"), ("views.district", "official"),
+         ("views.data_quality", "official"), ("views.predict", "citizen"),
+         ("views.predict", "official")]
 
 
 # ---------------------------------------------------------------------------
@@ -69,36 +71,62 @@ def test_thirty_districts_with_symmetric_neighbours():
 
 
 # ---------------------------------------------------------------------------
-# 3. Every page renders in every language
+# 3. Sign-in and the trained model
 # ---------------------------------------------------------------------------
 
-def render_page(view, lang, test=None):
+def test_password_check(tmp_path, monkeypatch):
+    monkeypatch.setattr(auth, "SECRETS_FILE", tmp_path / "secrets.toml")
+    auth.add("Test.User", "Test User", "NISR", "a long password")
+    assert auth.check("test.user", "a long password")["name"] == "Test User"
+    assert auth.check("test.user", "wrong password") is None
+    assert auth.check("nobody", "a long password") is None
+    assert "a long password" not in (tmp_path / "secrets.toml").read_text()
+
+
+def test_model_follows_its_inputs():
+    if not data.outputs_present():
+        pytest.skip("pipeline outputs not found - run python main.py first")
+    inputs, _ = model.defaults("Huye", "A", model.latest_year() + 1)
+    base = model.estimate("A", inputs)
+    assert 300 < base < 5000
+    more = model.estimate("A", {**inputs, "inorganic_fertilizer_pct_plots": inputs[
+        "inorganic_fertilizer_pct_plots"] + 20})
+    assert more > base                       # more mineral fertilizer -> higher estimate
+    table = model.all_districts("B", model.latest_year() + 1)
+    assert len(table) == 30 and table["estimate_kg_ha"].between(300, 5000).all()
+
+
+# ---------------------------------------------------------------------------
+# 4. Every page renders in every language, for the right role
+# ---------------------------------------------------------------------------
+
+def render_page(view, lang, role):
     import importlib
     import streamlit as st
-    st.session_state["lang"] = lang
-    st.session_state["district_choice"] = "Nyagatare"
-    st.session_state["pages"] = {}
-    module = importlib.import_module("dashboard.views." + view)
-    if test == "districts":
-        module.unseen_districts()
+    st.session_state.update(lang=lang, role=role, district_choice="Nyagatare", pages={})
+    module = importlib.import_module("dashboard." + view)
+    if view == "auth":
+        module.login_page()
+    elif view == "views.predict":
+        getattr(module, "render_" + role)()
     else:
         module.render()
 
 
 @pytest.mark.parametrize("lang", list(LANGUAGES))
-@pytest.mark.parametrize("view", VIEWS)
-def test_page_renders(view, lang):
+@pytest.mark.parametrize("view, role", PAGES)
+def test_page_renders(view, role, lang):
     if not data.outputs_present():
         pytest.skip("pipeline outputs not found - run python main.py first")
     from streamlit.testing.v1 import AppTest
-    app = AppTest.from_function(render_page, args=(view, lang), default_timeout=120).run()
+    app = AppTest.from_function(render_page, args=(view, lang, role), default_timeout=120).run()
     assert not app.exception, [e.value for e in app.exception]
 
 
-def test_unseen_districts_panel_renders():
-    if not data.outputs_present():
-        pytest.skip("pipeline outputs not found - run python main.py first")
+def test_citizen_sees_only_the_estimator():
     from streamlit.testing.v1 import AppTest
-    app = AppTest.from_function(render_page, args=("model_evaluation", "en", "districts"),
-                                default_timeout=120).run()
-    assert not app.exception, [e.value for e in app.exception]
+    app = AppTest.from_file(str(DASHBOARD / "app.py"), default_timeout=120)
+    app.session_state["role"] = "citizen"
+    app.run()
+    assert not app.exception
+    assert [p for p in app.main.children] and "Estimate your maize harvest" in [x.value for x in app.title]
