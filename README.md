@@ -43,6 +43,7 @@ Stage 0 checks every raw file against data/raw_manifest.csv before stage 1 start
 | 3. Clean and build features | `src/features/build_features.py` | `data/processed/rwanda_maize_model_ready.csv` |
 | 3b. Validate before modelling | `src/data/validate_dataset.py` | `outputs/dataset/` (dataset, data dictionary, coverage, logs) |
 | 4. Train and test models | `src/models/train_models.py` | `outputs/tables/model_comparison.csv`, ... |
+| 4b. Train the dashboard model on all years | `src/models/final_model.py` | `outputs/models/maize_yield_model.joblib` |
 | 5. Rolling check 2020-2025 | `src/models/rolling_check.py` | `outputs/tables/rolling_check.csv` |
 | 6. Bootstrap model differences | `src/models/compare_models.py` | `outputs/tables/model_difference_bootstrap.csv` |
 | 6b. Grouped test on unseen districts | `src/models/district_holdout.py` | `outputs/tables/district_holdout.csv` |
@@ -127,40 +128,54 @@ If you deliberately add or replace raw data, record the new files with
 ## Dashboard
 
 ```
+python -m dashboard.auth add USERNAME "Full name" "Institution"   # once, for each official
 streamlit run dashboard/app.py
 ```
 
-The dashboard only reads `outputs/dataset/` and `outputs/tables/`, so rerunning
-`python main.py` refreshes it. It has one view per user group:
+The dashboard puts the cleaned data and the trained model to work for two kinds of users.
+Each signs in on the first page and sees only their own pages.
 
-| View | Users | Question |
+| User | Sign-in | Pages |
 |---|---|---|
-| National overview | MINAGRI, NISR management | Where are yields rising or falling, and what goes with higher yield? |
-| District profile | District agronomists, extension staff | How is my district doing compared with last year and its neighbours? |
-| Data quality | NISR data team | Can I trust this table, and where did each value come from? |
-| Model evaluation | Supervisor, examiners, researchers | How good are the estimates, and are the differences real? |
+| Farmer or citizen | no account, name optional | **Yield estimator** |
+| Government official (MINAGRI, RAB, NISR, districts) | username and password | National overview, District profile, Yield estimator with a policy scenario, Data quality |
+
+**Yield estimator.** The user picks a district and a coming season, enters the size of their
+field and changes the inputs they want to test: the share of maize plots with mineral or
+organic fertilizer, irrigation, and the expected weather (drier, usual, wetter, or their own
+values). The trained model returns the expected yield with its usual error, the harvest of
+the field in kg and 100 kg bags, what each changed input added or removed, and a short text
+to share on WhatsApp or SMS. Inputs start from the district's latest survey values.
+
+**Policy scenario (officials).** The same model for all 30 districts at once: for example
+10 more points of plots with mineral fertilizer in every district, shown as yield, tonnes of
+maize by district and a downloadable table.
+
+**The model** is Stage 5c (`src/models/final_model.py`): the most accurate model on the unseen
+test years (Ridge with all features, one model per season, about 223 kg/ha error),
+refitted on every season. It is saved to `outputs/models/`; if that file is missing, the
+dashboard trains the same model from `outputs/dataset/` when it starts.
+
+Other pages for officials: the national map with province averages and flagged yield jumps,
+a district profile with its history, weather against normal, neighbouring districts and a
+next-season outlook, and the data quality checks with the source of every value.
 
 Made for use in Rwanda:
 
-- **Kinyarwanda, English and French.** The language is kept in the link (`?lang=rw`).
-- **Rwanda's agricultural calendar.** The sidebar shows which season is in the field today
-  (Season A: September-February, Season B: March-June) and the latest season with survey data.
-- **Provinces** use their official names in each language (e.g. Intara y'Iburasirazuba).
-- **Neighbouring districts.** The district profile compares a district with the districts it
-  shares a border with.
-- **My field.** A harvest range for one field in m², ares or hectares, in kg and 100 kg bags,
-  based on the district's past yields (not a forecast).
-- **WhatsApp / SMS summary.** A short district summary that fits in one SMS. A link to one
-  district can be shared (`/district?district=Huye`).
-- **Works on a phone.** Simplified map boundaries keep the page light, and the layout
-  stacks into one column.
-- **Printable briefing.** The national overview downloads a one-page briefing to print as PDF.
-- **Trace a value.** The data quality view shows the workbook and sheet of any survey value,
-  and whether it was repaired.
+- **Kinyarwanda, English and French**, switchable on every page (`?lang=rw` in the link).
+- **Rwanda's agricultural calendar.** The season in the field today (Season A:
+  September-February, Season B: March-June) is the default season to estimate.
+- **Local units.** Field size in m², ares or hectares, harvest in kg and 100 kg bags.
+- **Provinces** with their official names in each language (e.g. Intara y'Iburasirazuba).
+- **Works on a phone**, with light maps, and a printable briefing for officials.
+- **An agricultural look:** leaf green, maize gold and soil colours, with the Fraunces and
+  Nunito Sans fonts.
 
-The map needs the GADM boundaries in `data/raw/boundaries/` (see Data sources). Without them
-the map shows one dot per district. The Kinyarwanda and French text is in
-`dashboard/i18n.py` and should be checked by a native speaker before wider use.
+Official accounts are stored in `.streamlit/secrets.toml` (not in git) as salted PBKDF2
+hashes, never as passwords. After 5 wrong passwords, sign-in pauses for 30 seconds. The map
+needs the GADM boundaries in `data/raw/boundaries/` (see Data sources); without them it shows
+one dot per district. The Kinyarwanda and French text is in `dashboard/i18n.py` and should be
+checked by a native speaker before wider use.
 
 ## Project structure
 
