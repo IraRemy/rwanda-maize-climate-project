@@ -25,7 +25,11 @@ STRINGS = {
     "nav_national": ("National overview", "Igihugu cyose", "Vue nationale"),
     "nav_district": ("District profile", "Umwirondoro w'akarere", "Profil du district"),
     "nav_quality": ("Data quality", "Ubuziranenge bw'amakuru", "Qualité des données"),
-    "nav_models": ("Model evaluation", "Isuzuma rya modeli", "Évaluation des modèles"),
+    "nav_predict": ("Yield estimator", "Teganya umusaruro", "Estimer le rendement"),
+    "role_citizen": ("citizen", "umuturage", "citoyen"),
+    "role_official": ("government official", "umukozi wa Leta", "agent de l'État"),
+    "signed_in_as": ("Signed in as", "Winjiye nka", "Connecté en tant que"),
+    "sign_out": ("Sign out", "Sohoka", "Se déconnecter"),
     "season_now": ("Today: <b>Season {season} {year}</b> is in the field ({stage}).",
                    "Uyu munsi: <b>Igihembwe {season} {year}</b> kiri mu murima ({stage}).",
                    "Aujourd'hui : <b>Saison {season} {year}</b> est au champ ({stage})."),
@@ -55,8 +59,6 @@ STRINGS = {
     "vs_year": ("{pct}% vs {year} ({value})", "{pct}% ugereranyije na {year} ({value})",
                 "{pct} % par rapport à {year} ({value})"),
     "national_average": ("National average", "Impuzandengo y'igihugu", "Moyenne nationale"),
-    "same_as_last_year": ("Same as last year", "Kimwe n'umwaka ushize", "Comme l'an dernier"),
-    "average": ("Avg", "Impuzandengo", "Moy."),
     "days": ("days", "iminsi", "jours"),
     "variable": ("Variable", "Igipimo", "Variable"),
     "source": ("Source", "Inkomoko", "Source"),
@@ -121,9 +123,9 @@ STRINGS = {
                     "Bigumaho mu isuzuma {holds} kuri {versions}.",
                     "Tient dans {holds} contrôles de robustesse sur {versions}."),
     "no_clear": ("No clear association", "Nta sano rigaragara", "Pas d'association claire"),
-    "assoc_caveat": ("These are associations, not proof of cause. Details on the Model evaluation page.",
-                     "Aya ni amasano, si gihamya y'icyateye. Ibisobanuro biri ku Isuzuma rya modeli.",
-                     "Ce sont des associations, pas des preuves de cause. Détails dans Évaluation des modèles."),
+    "assoc_caveat": ("These are associations from the panel regression, not proof of cause.",
+                     "Aya ni amasano yavuye mu isesengura (panel regression), si gihamya y'icyateye.",
+                     "Ce sont des associations (régression de panel), pas des preuves de cause."),
     "export_briefing": ("Download briefing (print to PDF)", "Kuramo incamake (icapwa nka PDF)",
                         "Télécharger la note (imprimer en PDF)"),
     "export_help": ("Open the file in a browser and print it as PDF.",
@@ -177,45 +179,6 @@ STRINGS = {
                              "Plus longue période sèche"),
     "w_tmax_flowering_c": ("Max. temperature at flowering", "Ubushyuhe bwo hejuru igihe cy'irabya",
                            "Température max. à la floraison"),
-    "estimate_title": ("Estimate for Season {season} {year}", "Iteganya ry'Igihembwe {season} {year}",
-                       "Estimation pour la Saison {season} {year}"),
-    "estimate_error": ("Typical error on unseen years: {rule} kg/ha (same as last year), {model} kg/ha (model)",
-                       "Ikosa risanzwe ku myaka itarabonwe: {rule} kg/ha (nk'umwaka ushize), {model} kg/ha (modeli)",
-                       "Erreur typique sur des années non vues : {rule} kg/ha (comme l'an dernier), "
-                       "{model} kg/ha (modèle)"),
-    "estimate_none": ("Estimates exist only for the test years 2024 and 2025 (models trained on 2018-2023). "
-                      "Choose 2024 or 2025.",
-                      "Iteganya riboneka gusa ku myaka y'igerageza 2024 na 2025 (modeli zatojwe kuri "
-                      "2018-2023). Hitamo 2024 cyangwa 2025.",
-                      "Les estimations n'existent que pour les années test 2024 et 2025 (modèles entraînés "
-                      "sur 2018-2023). Choisissez 2024 ou 2025."),
-    "actual_sas": ("Actual (SAS {year})", "Umusaruro nyawo (SAS {year})", "Réel (SAS {year})"),
-    "actual_note": ("kg/ha, published after the season", "kg/ha, watangajwe nyuma y'igihembwe",
-                    "kg/ha, publié après la saison"),
-    "model_label": ("Model (Random Forest, no climate)", "Modeli (Random Forest, nta kirere)",
-                    "Modèle (Random Forest, sans climat)"),
-    "too_high": ("{gap} kg/ha too high", "birenzeho {gap} kg/ha", "{gap} kg/ha de trop"),
-    "too_low": ("{gap} kg/ha too low", "biri munsi ho {gap} kg/ha", "{gap} kg/ha de moins"),
-    "estimate_text_rule": ("For {district}, \"same as last year\" was closer than the model. Tree models "
-                           "cannot estimate above the highest yields they were trained on, so they "
-                           "underestimate top-yielding districts. The dashboard always shows the simple "
-                           "rule next to the model.",
-                           "Kuri {district}, \"kimwe n'umwaka ushize\" cyegereye ukuri kurusha modeli. "
-                           "Modeli z'ibiti ntizishobora kurenza umusaruro munini zatorejweho, bityo "
-                           "zigabanya uturere dufite umusaruro mwinshi. Iyi dashboard igaragaza buri gihe "
-                           "uburyo bworoshye iruhande rwa modeli.",
-                           "Pour {district}, « comme l'an dernier » était plus proche que le modèle. Les "
-                           "modèles à arbres ne peuvent pas dépasser les rendements les plus élevés vus à "
-                           "l'entraînement et sous-estiment les meilleurs districts. Le tableau de bord "
-                           "montre toujours la règle simple à côté du modèle."),
-    "estimate_text_model": ("For {district}, the model was closer than \"same as last year\". Nationally no "
-                            "model beats that simple rule, so both are always shown.",
-                            "Kuri {district}, modeli yegereye ukuri kurusha \"kimwe n'umwaka ushize\". Ku "
-                            "rwego rw'igihugu nta modeli irusha ubu buryo bworoshye, niyo mpamvu byombi "
-                            "bigaragazwa.",
-                            "Pour {district}, le modèle était plus proche que « comme l'an dernier ». Au "
-                            "niveau national aucun modèle ne bat cette règle simple : les deux sont "
-                            "toujours affichés."),
     "neighbours_title": ("Compared with neighbouring districts", "Ugereranyije n'uturere duturanye",
                          "Comparé aux districts voisins"),
     "neighbours_sub": ("Districts sharing a border, Season {season} {year} (kg/ha)",
@@ -224,27 +187,12 @@ STRINGS = {
     "neighbours_text": ("{district} ranks {rank} of {n} among its neighbours.",
                         "{district} iri ku mwanya wa {rank} kuri {n} mu turere duturanye.",
                         "{district} se classe {rank} sur {n} parmi ses voisins."),
-    "field_title": ("My field: expected harvest", "Umurima wanjye: umusaruro ushobora kuboneka",
-                    "Mon champ : récolte attendue"),
-    "field_sub": ("Based on {district}'s Season {season} yields, 2018-2025",
-                  "Bishingiye ku musaruro wa {district} mu Gihembwe {season}, 2018-2025",
-                  "D'après les rendements de {district} en Saison {season}, 2018-2025"),
     "field_size": ("Field size", "Ubuso bw'umurima", "Taille du champ"),
     "field_unit": ("Unit", "Igipimo", "Unité"),
     "unit_m2": ("m² (square metres)", "m² (metero kare)", "m² (mètres carrés)"),
     "unit_are": ("ares (100 m²)", "ari (100 m²)", "ares (100 m²)"),
     "unit_ha": ("hectares", "hegitari", "hectares"),
-    "field_low": ("Poor year", "Umwaka mubi", "Mauvaise année"),
-    "field_typical": ("Typical year", "Umwaka usanzwe", "Année typique"),
-    "field_good": ("Good year", "Umwaka mwiza", "Bonne année"),
-    "field_last": ("Like {year}", "Nka {year}", "Comme {year}"),
     "bags": ("{bags} bags of 100 kg", "imifuka {bags} y'ibiro 100", "{bags} sacs de 100 kg"),
-    "field_note": ("Area: {ha} ha. This is a range from the district's past averages, not a forecast "
-                   "for your field: soil, seed and fertilizer change a lot.",
-                   "Ubuso: {ha} ha. Iyi ni intera ishingiye ku mpuzandengo z'akarere zashize, si "
-                   "iteganya ry'umurima wawe: ubutaka, imbuto n'ifumbire bihindura byinshi.",
-                   "Surface : {ha} ha. Fourchette tirée des moyennes passées du district, pas une "
-                   "prévision pour votre champ : sol, semences et engrais changent beaucoup."),
     "share_title": ("Share a summary (WhatsApp / SMS)", "Sangiza incamake (WhatsApp / SMS)",
                     "Partager un résumé (WhatsApp / SMS)"),
     "share_text": ("Maize {district} {season}{year}: {value} kg/ha ({change}), national {national}. "
@@ -341,76 +289,194 @@ STRINGS = {
                     "Ibihari, ibibura na zeru nyazo ku mwaka n'igihembwe",
                     "Présentes, manquantes et vrais zéros par année et saison"),
 
-    # --- model evaluation ----------------------------------------------------
-    "models_sub": ("How good are the estimates, and are the differences real?",
-                   "Iteganya rifite ireme ringana iki, kandi itandukaniro ni nyaryo?",
-                   "Quelle est la qualité des estimations, et les différences sont-elles réelles ?"),
-    "test": ("Test", "Igerageza", "Test"),
-    "unseen_years": ("Unseen years (2024-2025)", "Imyaka itarabonwe (2024-2025)", "Années non vues (2024-2025)"),
-    "unseen_districts": ("Unseen districts", "Uturere tutarabonwe", "Districts non vus"),
-    "years_title": ("Error on {n} test rows (RMSE, kg/ha, lower is better)",
-                    "Ikosa ku mirongo {n} y'igerageza (RMSE, kg/ha, bike ni byiza)",
-                    "Erreur sur {n} lignes de test (RMSE, kg/ha, plus bas = mieux)"),
-    "legend_baseline_model": ("Grey: simple baseline. Blue: model. ★ = model used on the District profile.",
-                              "Ikijuju: uburyo bworoshye. Ubururu: modeli. ★ = modeli ikoreshwa ku "
-                              "mwirondoro w'akarere.",
-                              "Gris : référence simple. Bleu : modèle. ★ = modèle du Profil du district."),
-    "years_text_not_beaten": ("No model beats \"same as last year\". The best models clearly beat the "
-                              "district and season averages.",
-                              "Nta modeli irusha \"kimwe n'umwaka ushize\". Modeli nziza zirusha cyane "
-                              "impuzandengo z'akarere n'iz'igihembwe.",
-                              "Aucun modèle ne bat « comme l'an dernier ». Les meilleurs modèles battent "
-                              "nettement les moyennes du district et de la saison."),
-    "years_text_beaten": ("The best model beats \"same as last year\" on the unseen years.",
-                          "Modeli nziza irusha \"kimwe n'umwaka ushize\" ku myaka itarabonwe.",
-                          "Le meilleur modèle bat « comme l'an dernier » sur les années non vues."),
-    "districts_title": ("Unseen districts", "Uturere tutarabonwe", "Districts non vus"),
-    "districts_sub": ("{folds} folds of {per} districts, all {rows} rows",
-                      "Ibice {folds} by'uturere {per}, imirongo {rows} yose",
-                      "{folds} blocs de {per} districts, les {rows} lignes"),
-    "districts_text": ("Without a district's own history, the best model is only {gap} kg/ha better than "
-                       "the national average of the season.",
-                       "Nta mateka y'akarere ubwako, modeli nziza irusha impuzandengo y'igihugu y'icyo "
-                       "gihembwe ho {gap} kg/ha gusa.",
-                       "Sans l'historique du district, le meilleur modèle ne fait que {gap} kg/ha de mieux "
-                       "que la moyenne nationale de la saison."),
-    "boot_title": ("Is the difference real? (bootstrap over districts)",
-                   "Itandukaniro ni nyaryo? (bootstrap ku turere)",
-                   "La différence est-elle réelle ? (bootstrap sur les districts)"),
-    "boot_q0": ("Does adding climate change the error?", "Kongeramo ikirere bihindura ikosa?",
-                "Ajouter le climat change-t-il l'erreur ?"),
-    "boot_q1": ("Does the model beat the district average?", "Modeli irusha impuzandengo y'akarere?",
-                "Le modèle bat-il la moyenne du district ?"),
-    "boot_q2": ("Does it beat \"same as last year\"?", "Irusha \"kimwe n'umwaka ushize\"?",
-                "Bat-il « comme l'an dernier » ?"),
-    "boot_q3": ("Do separate season models help?", "Modeli zitandukanye kuri buri gihembwe zifasha?",
-                "Des modèles par saison aident-ils ?"),
-    "real_worse": ("Real: worse", "Nyaryo: bibi kurushaho", "Réel : pire"),
-    "real_better": ("Real: better", "Nyaryo: byiza kurushaho", "Réel : mieux"),
-    "could_be_chance": ("Could be chance", "Bishobora kuba amahirwe", "Peut-être le hasard"),
-    "interval": ("95% interval", "intera ya 95%", "intervalle à 95 %"),
-    "to": ("to", "kugeza", "à"),
-    "boot_note": ("Difference = error of the first minus the second; below zero means the first is better.",
-                  "Itandukaniro = ikosa rya mbere ukuyemo irya kabiri; munsi ya 0 bivuga ko irya mbere ari ryiza.",
-                  "Différence = erreur du premier moins le second ; sous zéro, le premier est meilleur."),
-    "panel_title": ("Association within districts (panel regression)", "Amasano mu karere (panel regression)",
-                    "Association au sein des districts (régression de panel)"),
-    "panel_sub": ("Change in yield per standard deviation, kg/ha, with 95% interval",
-                  "Impinduka y'umusaruro kuri SD imwe, kg/ha, n'intera ya 95%",
-                  "Variation du rendement par écart-type, kg/ha, avec intervalle à 95 %"),
-    "per_sd_axis": ("kg/ha per SD", "kg/ha kuri SD", "kg/ha par écart-type"),
-    "panel_note": ("Blue: interval excludes zero. Associations, not proof of cause.",
-                   "Ubururu: intera ntirimo 0. Amasano, si gihamya y'icyateye.",
-                   "Bleu : l'intervalle exclut zéro. Associations, pas preuves de cause."),
-    "panel_left_out": ("{variable} ({coef}, interval {low} to {high}) is left off the axis.",
-                       "{variable} ({coef}, intera {low} kugeza {high}) ntiri ku gishushanyo.",
-                       "{variable} ({coef}, intervalle {low} à {high}) est hors de l'axe."),
-    "rolling_title": ("Rolling check: does the conclusion hold every year?",
-                      "Igenzura rya buri mwaka: umwanzuro uguma buri mwaka?",
-                      "Contrôle glissant : la conclusion tient-elle chaque année ?"),
-    "rolling_text": ("{model} has the lowest error in {wins} of {n} years. Bold = lowest in the column.",
-                     "{model} ifite ikosa rito mu myaka {wins} kuri {n}. Inyuguti zibyibushye = rito mu nkingi.",
-                     "{model} a l'erreur la plus basse {wins} années sur {n}. Gras = plus bas de la colonne."),
+
+    # --- sign-in -------------------------------------------------------------
+    "login_tagline": ("Estimate the maize harvest of your district and your field, built on NISR survey "
+                      "data and satellite weather for 2018-2025.",
+                      "Teganya umusaruro w'ibigori mu karere kawe no mu murima wawe, hifashishijwe amakuru "
+                      "y'ubushakashatsi bwa NISR n'ikirere cyafashwe n'ibyogajuru (2018-2025).",
+                      "Estimez la récolte de maïs de votre district et de votre champ, à partir des "
+                      "enquêtes du NISR et de la météo par satellite 2018-2025."),
+    "citizen_title": ("Farmer or citizen", "Umuhinzi cyangwa umuturage", "Agriculteur ou citoyen"),
+    "citizen_desc": ("Estimate the yield of a coming season and the harvest of your field. No account needed.",
+                     "Teganya umusaruro w'igihembwe kizaza n'uw'umurima wawe. Nta konti ikenewe.",
+                     "Estimez le rendement d'une saison à venir et la récolte de votre champ. Sans compte."),
+    "your_name_optional": ("Your name (optional)", "Izina ryawe (si ngombwa)", "Votre nom (facultatif)"),
+    "continue": ("Continue", "Komeza", "Continuer"),
+    "official_title": ("Government official", "Umukozi wa Leta", "Agent de l'État"),
+    "official_desc": ("MINAGRI, RAB, NISR and district staff: national and district views, policy "
+                      "scenarios and data quality.",
+                      "Abakozi ba MINAGRI, RAB, NISR n'uturere: igihugu cyose, uturere, igenamigambi "
+                      "n'ubuziranenge bw'amakuru.",
+                      "Personnel du MINAGRI, RAB, NISR et des districts : vues nationale et par district, "
+                      "scénarios et qualité des données."),
+    "no_accounts": ("No official account exists yet. Create one with: python -m dashboard.auth add USERNAME \"Name\"",
+                    "Nta konti y'umukozi irabaho. Yikore ukoresheje: python -m dashboard.auth add USERNAME \"Izina\"",
+                    "Aucun compte agent. Créez-en un : python -m dashboard.auth add USERNAME \"Nom\""),
+    "username": ("Username", "Izina ukoresha", "Identifiant"),
+    "password": ("Password", "Ijambo ry'ibanga", "Mot de passe"),
+    "sign_in": ("Sign in", "Injira", "Se connecter"),
+    "wrong_login": ("Wrong username or password.", "Izina cyangwa ijambo ry'ibanga si byo.",
+                    "Identifiant ou mot de passe incorrect."),
+    "paused": ("Too many attempts. Wait {seconds} seconds and try again.",
+               "Wagerageje inshuro nyinshi. Tegereza amasegonda {seconds} wongere ugerageze.",
+               "Trop d'essais. Attendez {seconds} secondes puis réessayez."),
+    "privacy_note": ("Nothing you enter is stored.", "Nta na kimwe wanditse kibikwa.",
+                     "Rien de ce que vous saisissez n'est enregistré."),
+
+    # --- yield estimator -----------------------------------------------------
+    "tab_single": ("One district", "Akarere kamwe", "Un district"),
+    "tab_scenario": ("Policy scenario, all districts", "Igenamigambi, uturere twose",
+                     "Scénario politique, tous les districts"),
+    "predict_title": ("Estimate your maize harvest", "Teganya umusaruro w'ibigori byawe",
+                      "Estimez votre récolte de maïs"),
+    "predict_sub": ("Choose your district and season, change what you want to test, and read the "
+                    "estimate on the right.",
+                    "Hitamo akarere n'igihembwe, uhindure ibyo ushaka kugerageza, hanyuma urebe "
+                    "igereranya iburyo.",
+                    "Choisissez district et saison, modifiez ce que vous voulez tester, et lisez "
+                    "l'estimation à droite."),
+    "predict_sub_named": ("Muraho {name}! Choose your district and season, change what you want to test, "
+                          "and read the estimate.",
+                          "Muraho {name}! Hitamo akarere n'igihembwe, uhindure ibyo ushaka kugerageza, "
+                          "hanyuma urebe igereranya.",
+                          "Muraho {name} ! Choisissez district et saison, modifiez ce que vous voulez "
+                          "tester, et lisez l'estimation."),
+    "step_where": ("Where and when", "Hehe kandi ryari", "Où et quand"),
+    "season_to_estimate": ("Season to estimate", "Igihembwe giteganywa", "Saison à estimer"),
+    "season_months_A": ("Season A: planting September-October, harvest January-February.",
+                        "Igihembwe A: gutera Nzeri-Ukwakira, gusarura Mutarama-Gashyantare.",
+                        "Saison A : semis septembre-octobre, récolte janvier-février."),
+    "season_months_B": ("Season B: planting March, harvest June.",
+                        "Igihembwe B: gutera Werurwe, gusarura Kamena.",
+                        "Saison B : semis en mars, récolte en juin."),
+    "step_field": ("Your field", "Umurima wawe", "Votre champ"),
+    "step_practices": ("Farming in your district", "Ubuhinzi mu karere kawe", "Pratiques dans votre district"),
+    "practices_help": ("Filled in from {district}'s latest survey (Season {season} {year}). Move a slider "
+                       "to test \"what if\".",
+                       "Byuzujwe hakoreshejwe ubushakashatsi buheruka bwa {district} (Igihembwe {season} "
+                       "{year}). Imura akabari ugerageze \"bigenze bite niba\".",
+                       "Rempli avec la dernière enquête de {district} (Saison {season} {year}). Déplacez "
+                       "un curseur pour tester « et si »."),
+    "in_inorganic_fertilizer_pct_plots": ("Maize plots with mineral fertilizer (NPK, DAP, urea)",
+                                          "Imirima y'ibigori ifumbiye ifumbire mvaruganda (NPK, DAP, ire)",
+                                          "Parcelles de maïs avec engrais minéral (NPK, DAP, urée)"),
+    "in_organic_fertilizer_pct_plots": ("Maize plots with organic manure or compost",
+                                        "Imirima y'ibigori ifumbiye imborera cyangwa ifumbire y'ibimera",
+                                        "Parcelles de maïs avec fumier ou compost"),
+    "in_irrigation_pct_farmers": ("Farmers who irrigate (any crop)", "Abahinzi buhira (igihingwa icyo ari cyo cyose)",
+                                  "Agriculteurs qui irriguent (toute culture)"),
+    "step_weather": ("Weather you expect", "Ikirere witeze", "Météo attendue"),
+    "weather_outlook": ("Weather outlook", "Uko ikirere kizaba", "Perspective météo"),
+    "outlook_dry": ("Drier than usual", "Izuba ryinshi", "Plus sec"),
+    "outlook_normal": ("Usual", "Bisanzwe", "Habituel"),
+    "outlook_wet": ("Wetter than usual", "Imvura nyinshi", "Plus humide"),
+    "outlook_custom": ("Set my own", "Nihitiramo", "Personnalisé"),
+    "weather_help": ("Drier and wetter use {district}'s own Season {season} weather from 2018-2025 "
+                     "(its drier and wetter seasons). Check Meteo Rwanda's seasonal forecast.",
+                     "Izuba ryinshi n'imvura nyinshi bishingiye ku kirere cya {district} mu Gihembwe "
+                     "{season} cya 2018-2025. Reba iteganyagihe rya Meteo Rwanda.",
+                     "Plus sec et plus humide reprennent la météo de {district} en Saison {season} "
+                     "2018-2025. Consultez la prévision saisonnière de Meteo Rwanda."),
+    "advanced": ("More inputs", "Ibindi byinjizwa", "Autres données"),
+    "in_yield_last_year": ("District yield last Season {season} (kg/ha, {year} survey)",
+                           "Umusaruro w'akarere mu Gihembwe {season} gishize (kg/ha, {year})",
+                           "Rendement du district la Saison {season} précédente (kg/ha, enquête {year})"),
+    "in_area": ("Maize area harvested in the district (ha)", "Ubuso bw'ibigori bwasaruwe mu karere (ha)",
+                "Superficie de maïs récoltée dans le district (ha)"),
+    "advanced_help": ("Filled in from the {year} survey. The model also uses the year, to follow the trend.",
+                      "Byuzujwe hakoreshejwe ubushakashatsi bwa {year}. Modeli ikoresha n'umwaka.",
+                      "Rempli avec l'enquête {year}. Le modèle utilise aussi l'année (tendance)."),
+    "result_title": ("Expected yield, {district}, Season {season} {year}",
+                     "Umusaruro witezwe, {district}, Igihembwe {season} {year}",
+                     "Rendement attendu, {district}, Saison {season} {year}"),
+    "result_range": ("Usually between {low} and {high} kg/ha", "Akenshi hagati ya {low} na {high} kg/ha",
+                     "En général entre {low} et {high} kg/ha"),
+    "your_field": ("Your field", "Umurima wawe", "Votre champ"),
+    "field_range": ("between {low} and {high} kg on {ha} ha", "hagati ya {low} na {high} kg kuri {ha} ha",
+                    "entre {low} et {high} kg sur {ha} ha"),
+    "bar_estimate": ("Estimate", "Igereranya", "Estimation"),
+    "bar_last": ("Season {season} {year}", "Igihembwe {season} {year}", "Saison {season} {year}"),
+    "bar_typical": ("Usual (2018-2025)", "Bisanzwe (2018-2025)", "Habituel (2018-2025)"),
+    "what_moved": ("What changed the estimate", "Icyahinduye igereranya", "Ce qui a changé l'estimation"),
+    "nothing_moved": ("Using {district}'s latest survey values and usual weather. Change an input on the "
+                      "left to see its effect here.",
+                      "Hakoreshejwe amakuru aheruka ya {district} n'ikirere gisanzwe. Hindura ikintu "
+                      "ibumoso urebe ingaruka zacyo hano.",
+                      "Valeurs de la dernière enquête de {district} et météo habituelle. Modifiez une "
+                      "donnée à gauche pour voir son effet ici."),
+    "weather_spread": ("Weather moves this estimate by {spread} kg/ha at most, less than the usual error "
+                       "(±{error}). In 2018-2025, a district's past yield and farming told more than the weather.",
+                       "Ikirere gihindura iri gereranya ku kigero cya {spread} kg/ha gusa, munsi y'ikosa "
+                       "risanzwe (±{error}). Muri 2018-2025, umusaruro wabanje n'uburyo bwo guhinga "
+                       "byasobanuraga byinshi kurusha ikirere.",
+                       "La météo change cette estimation de {spread} kg/ha au plus, moins que l'erreur "
+                       "habituelle (±{error}). En 2018-2025, le passé du district et les pratiques en "
+                       "disaient plus que la météo."),
+    "estimate_note": ("Model: Ridge regression, one per season, trained on {years} district seasons. On "
+                      "seasons it had not seen, it was usually within ±{error} kg/ha. It estimates the "
+                      "district average: your own field also depends on seed, soil, spacing and care.",
+                      "Modeli: Ridge regression, imwe kuri buri gihembwe, yatojwe ku bihembwe bya {years}. "
+                      "Ku bihembwe itari yarabonye, akenshi yibeshyaga munsi ya ±{error} kg/ha. Iteganya "
+                      "impuzandengo y'akarere: umurima wawe uterwa kandi n'imbuto, ubutaka, intera "
+                      "n'uko uwitaho.",
+                      "Modèle : régression Ridge, une par saison, entraînée sur les saisons {years}. Sur "
+                      "des saisons non vues, l'erreur était en général de ±{error} kg/ha. Il estime la "
+                      "moyenne du district : votre champ dépend aussi des semences, du sol, de "
+                      "l'espacement et de l'entretien."),
+    "predict_share": ("Maize {district} {season}{year}: about {value} kg/ha ({low}-{high}). My field: "
+                      "about {kg} kg. Maize Yield Rwanda",
+                      "Ibigori {district} {season}{year}: hafi {value} kg/ha ({low}-{high}). Umurima wanjye: "
+                      "hafi {kg} kg. Maize Yield Rwanda",
+                      "Maïs {district} {season}{year} : environ {value} kg/ha ({low}-{high}). Mon champ : "
+                      "environ {kg} kg. Maize Yield Rwanda"),
+    "scenario_title": ("What if every district changed its practices?",
+                       "Byagenda bite uturere twose duhinduye uburyo bwo guhinga?",
+                       "Et si tous les districts changeaient leurs pratiques ?"),
+    "scenario_sub": ("The trained model applied to all 30 districts. Production = estimated yield × the "
+                     "latest maize area harvested in each district.",
+                     "Modeli ikoreshwa ku turere 30. Umusaruro wose = igereranya × ubuso bw'ibigori "
+                     "buheruka gusarurwa muri buri karere.",
+                     "Le modèle appliqué aux 30 districts. Production = rendement estimé × dernière "
+                     "superficie de maïs récoltée de chaque district."),
+    "scenario_fert": ("Change in plots with mineral fertilizer (points)",
+                      "Impinduka mu mirima ifumbiye ifumbire mvaruganda (amanota)",
+                      "Variation des parcelles avec engrais minéral (points)"),
+    "scenario_irrigation": ("Change in farmers who irrigate (points)", "Impinduka mu bahinzi buhira (amanota)",
+                            "Variation des agriculteurs qui irriguent (points)"),
+    "scen_avg": ("Average estimated yield", "Impuzandengo y'umusaruro uteganyijwe", "Rendement moyen estimé"),
+    "scen_vs_base": ("{value} vs no change", "{value} ugereranyije no kudahindura", "{value} par rapport à sans changement"),
+    "scen_production": ("Estimated maize production", "Umusaruro w'ibigori uteganyijwe", "Production de maïs estimée"),
+    "scen_most_gain": ("Largest gain", "Akarere kunguka cyane", "Plus grand gain"),
+    "scen_error": ("Usual error per district", "Ikosa risanzwe ku karere", "Erreur habituelle par district"),
+    "scen_error_note": ("Single district estimates are rough; totals are steadier.",
+                        "Igereranya ry'akarere kamwe si ntakemwa; igiteranyo kirizewe kurushaho.",
+                        "Les estimations par district sont approximatives ; les totaux sont plus stables."),
+    "scen_map": ("Estimated yield, Season {season} {year} (kg/ha)",
+                 "Umusaruro uteganyijwe, Igihembwe {season} {year} (kg/ha)",
+                 "Rendement estimé, Saison {season} {year} (kg/ha)"),
+    "scen_gain_title": ("Extra maize by district (tonnes)", "Inyongera y'ibigori ku karere (toni)",
+                        "Maïs supplémentaire par district (tonnes)"),
+    "scen_area_note": ("Large maize areas gain the most tonnes for the same change in practice.",
+                       "Uturere dufite ubuso bunini bw'ibigori tunguka toni nyinshi ku mpinduka imwe.",
+                       "Les grandes surfaces de maïs gagnent le plus de tonnes pour un même changement."),
+    "scen_download": ("Download the scenario (CSV)", "Kuramo igenamigambi (CSV)", "Télécharger le scénario (CSV)"),
+    "scen_caveat": ("The model learned from 2019-2025 district averages, so changes far outside what "
+                    "districts have done are uncertain. Use it to compare options, not as a promise.",
+                    "Modeli yize ku mpuzandengo z'uturere za 2019-2025, bityo impinduka zirenze cyane "
+                    "ibyo uturere twakoze ntizizewe. Yikoreshe mu kugereranya amahitamo, si nk'isezerano.",
+                    "Le modèle a appris des moyennes 2019-2025 des districts : des changements très "
+                    "au-delà de l'existant sont incertains. Pour comparer des options, pas une promesse."),
+    "outlook_title": ("Outlook for Season {season} {year}", "Icyerekezo cy'Igihembwe {season} {year}",
+                      "Perspective pour la Saison {season} {year}"),
+    "outlook_basis": ("Trained model, {year} farming practices; usual error ±{error} kg/ha",
+                      "Modeli yatojwe, uburyo bwo guhinga bwa {year}; ikosa risanzwe ±{error} kg/ha",
+                      "Modèle entraîné, pratiques {year} ; erreur habituelle ±{error} kg/ha"),
+    "outlook_production": ("about {tonnes} t on {area} ha", "hafi toni {tonnes} kuri ha {area}",
+                           "environ {tonnes} t sur {area} ha"),
+    "outlook_note": ("Try other practices and weather in the Yield estimator.",
+                     "Gerageza ubundi buryo n'ikirere muri Teganya umusaruro.",
+                     "Essayez d'autres pratiques et météos dans Estimer le rendement."),
 
     # --- provinces -----------------------------------------------------------
     "prov_Kigali City": ("City of Kigali", "Umujyi wa Kigali", "Ville de Kigali"),
@@ -462,30 +528,6 @@ STRINGS = {
                                       "jours secs à la floraison"),
     "unit_log_harvested_area": ("log ha", "log ha", "log ha"),
 
-    # --- model names ---------------------------------------------------------
-    "b_season_avg": ("Season average", "Impuzandengo y'igihembwe", "Moyenne de la saison"),
-    "b_district_season_avg": ("District-season average", "Impuzandengo y'akarere ku gihembwe",
-                              "Moyenne district-saison"),
-    "b_year_season_avg": ("Year-season average", "Impuzandengo y'umwaka n'igihembwe",
-                          "Moyenne année-saison"),
-    "b_province_avg": ("Province average", "Impuzandengo y'intara", "Moyenne de la province"),
-    "set_A": ("all features", "byose", "toutes variables"),
-    "set_B": ("all, no last year's yield", "byose, nta musaruro w'umwaka ushize", "toutes, sans l'an dernier"),
-    "set_C": ("no climate", "nta kirere", "sans climat"),
-    "set_D": ("climate only", "ikirere gusa", "climat seul"),
-    "set_E": ("all + district", "byose + akarere", "toutes + district"),
-    "set_F": ("no climate + district", "nta kirere + akarere", "sans climat + district"),
-    "set_G": ("climate only + district", "ikirere gusa + akarere", "climat seul + district"),
-    "per_season": ("per season", "kuri buri gihembwe", "par saison"),
-}
-
-BASELINES = {
-    "Baseline: season average": "b_season_avg",
-    "Baseline: district-season average": "b_district_season_avg",
-    "Baseline: same as last year": "same_as_last_year",
-    "Baseline: season average (training districts)": "b_season_avg",
-    "Baseline: same year-season average (training districts)": "b_year_season_avg",
-    "Baseline: same year-season province average (training districts)": "b_province_avg",
 }
 
 
@@ -508,20 +550,6 @@ def province_name(province):
 
 def variable_name(column):
     return t("var_" + column, default=column)
-
-
-def model_name(name):
-    """'Random Forest | F. No climate + district | separate seasons'
-    -> 'Random Forest, no climate + district, per season'."""
-    if name in BASELINES:
-        return t(BASELINES[name])
-    parts = name.split(" | ")
-    words = [parts[0]]
-    if len(parts) > 1:
-        words.append(t("set_" + parts[1][0], default=parts[1]))
-    if len(parts) > 2:
-        words.append(t("per_season"))
-    return ", ".join(words)
 
 
 def month_year(moment):
