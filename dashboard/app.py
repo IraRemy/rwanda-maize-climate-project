@@ -25,7 +25,7 @@ from dashboard import data                                   # noqa: E402
 from dashboard.charts import CSS                             # noqa: E402
 from dashboard.i18n import LANGUAGES, t, month_year         # noqa: E402
 from dashboard.seasons import season_on                      # noqa: E402
-from dashboard.views import data_quality, district, national  # noqa: E402
+from dashboard.views import data_quality, district, model_evaluation, national  # noqa: E402
 
 st.set_page_config(page_title="Maize Yield Rwanda", page_icon="🌽", layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
@@ -66,7 +66,8 @@ sidebar()
 pages = [st.Page(national.render, title=t("nav_national"), icon="🗺️", url_path="national",
                  default=True),
          st.Page(district.render, title=t("nav_district"), icon="📍", url_path="district"),
-         st.Page(data_quality.render, title=t("nav_quality"), icon="✅", url_path="data-quality")]
+         st.Page(data_quality.render, title=t("nav_quality"), icon="✅", url_path="data-quality"),
+         st.Page(model_evaluation.render, title=t("nav_models"), icon="📊", url_path="models")]
 st.session_state["pages"] = {p.url_path: p for p in pages}
 navigation = st.navigation(pages)
 footer()
