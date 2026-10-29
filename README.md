@@ -124,6 +124,44 @@ git diff --stat outputs/tables
 If you deliberately add or replace raw data, record the new files with
 `python -m src.data.raw_manifest --write`.
 
+## Dashboard
+
+```
+streamlit run dashboard/app.py
+```
+
+The dashboard only reads `outputs/dataset/` and `outputs/tables/`, so rerunning
+`python main.py` refreshes it. It has one view per user group:
+
+| View | Users | Question |
+|---|---|---|
+| National overview | MINAGRI, NISR management | Where are yields rising or falling, and what goes with higher yield? |
+| District profile | District agronomists, extension staff | How is my district doing compared with last year and its neighbours? |
+| Data quality | NISR data team | Can I trust this table, and where did each value come from? |
+| Model evaluation | Supervisor, examiners, researchers | How good are the estimates, and are the differences real? |
+
+Made for use in Rwanda:
+
+- **Kinyarwanda, English and French.** The language is kept in the link (`?lang=rw`).
+- **Rwanda's agricultural calendar.** The sidebar shows which season is in the field today
+  (Season A: September-February, Season B: March-June) and the latest season with survey data.
+- **Provinces** use their official names in each language (e.g. Intara y'Iburasirazuba).
+- **Neighbouring districts.** The district profile compares a district with the districts it
+  shares a border with.
+- **My field.** A harvest range for one field in m², ares or hectares, in kg and 100 kg bags,
+  based on the district's past yields (not a forecast).
+- **WhatsApp / SMS summary.** A short district summary that fits in one SMS. A link to one
+  district can be shared (`/district?district=Huye`).
+- **Works on a phone.** Simplified map boundaries keep the page light, and the layout
+  stacks into one column.
+- **Printable briefing.** The national overview downloads a one-page briefing to print as PDF.
+- **Trace a value.** The data quality view shows the workbook and sheet of any survey value,
+  and whether it was repaired.
+
+The map needs the GADM boundaries in `data/raw/boundaries/` (see Data sources). Without them
+the map shows one dot per district. The Kinyarwanda and French text is in
+`dashboard/i18n.py` and should be checked by a native speaker before wider use.
+
 ## Project structure
 
 ```
@@ -131,6 +169,7 @@ data/raw/            original data (not in git)
 data/raw_manifest.csv  checksums of the original data (in git)
 data/processed/      cleaned and integrated datasets (not in git, rebuilt by main.py)
 src/                 code for each stage (see The pipeline)
+dashboard/           Streamlit dashboard on the pipeline outputs (see Dashboard)
 notebooks/           exploratory analysis notebook
 outputs/dataset/     integrated dataset, data dictionary, coverage tables, quality logs, validation checks
 outputs/tables/      result tables
@@ -177,6 +216,7 @@ See [docs/modelling_report.md](docs/modelling_report.md) for details.
 
 ## Tools
 
-Python, pandas, NumPy, scikit-learn, statsmodels, Matplotlib, Jupyter, pytest, Google Earth Engine.
+Python, pandas, NumPy, scikit-learn, statsmodels, Matplotlib, Jupyter, pytest, Google Earth Engine,
+Streamlit, Plotly.
 
 
