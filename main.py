@@ -19,6 +19,7 @@ Stages, in order:
     features    clean the master table and build features      (src/features/build_features.py)
     validate    check the integrated data before modelling     (src/data/validate_dataset.py)
     models      train and test the prediction models (~15 min) (src/models/train_models.py)
+    final       train the model the dashboard uses, all years  (src/models/final_model.py)
     rolling     check the result on test years 2020-2025       (src/models/rolling_check.py)
     compare     bootstrap test of model differences            (src/models/compare_models.py)
     holdout     grouped test on unseen districts               (src/models/district_holdout.py)
@@ -33,7 +34,8 @@ import warnings
 from src.analysis import panel_regression
 from src.data import climate_cleaning, raw_manifest, sas_cleaning, validate_dataset
 from src.features import build_features
-from src.models import compare_models, district_holdout, rolling_check, train_models
+from src.models import (compare_models, district_holdout, final_model, rolling_check,
+                        train_models)
 from src.visualization import make_charts
 
 STAGES = {
@@ -43,6 +45,7 @@ STAGES = {
     "features": build_features.main,
     "validate": validate_dataset.main,
     "models": train_models.main,
+    "final": final_model.main,
     "rolling": rolling_check.main,
     "compare": compare_models.main,
     "holdout": district_holdout.main,
