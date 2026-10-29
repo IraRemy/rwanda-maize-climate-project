@@ -24,10 +24,6 @@ TABLE_DIR = PROJECT_ROOT / "outputs" / "tables"
 INTEGRATED_FILE = DATASET_DIR / "rwanda_maize_integrated_2018_2025.csv"
 MODEL_READY_FILE = DATASET_DIR / "rwanda_maize_model_ready.csv"
 
-# The model and the baseline shown next to every estimate (see Model evaluation).
-BEST_MODEL = "Random Forest | F. No climate + district"
-SIMPLE_RULE = "Baseline: same as last year"
-
 # Province of each district. English names as in NISR tables, Kinyarwanda as in GADM.
 PROVINCES = {
     "Kigali City": ["Gasabo", "Kicukiro", "Nyarugenge"],
@@ -107,23 +103,3 @@ def district_normal(data, district, season, column):
     """The district's 2018-2025 average of a column for one season (its 'normal')."""
     rows = data[(data["district"] == district) & (data["season"] == season)]
     return rows[column].mean()
-
-
-def estimates(district, year, season):
-    """Actual yield, 'same as last year' and the best model for one test row (2024-2025),
-    or None if the row is not in the test set."""
-    test = read_table("test_predictions.csv")
-    row = test[(test["district"] == district) & (test["year"] == year) & (test["season"] == season)]
-    if row.empty:
-        return None
-    row = row.iloc[0]
-    return {"actual": row["actual"], "rule": row[SIMPLE_RULE], "model": row[BEST_MODEL]}
-
-
-def typical_error(model_name, feature_set="-"):
-    """Test RMSE (kg/ha) of a model from model_comparison.csv, pooled seasons."""
-    results = read_table("model_comparison.csv")
-    rows = results[(results["model"] == model_name) & (results["feature_set"] == feature_set)]
-    if "seasons" in rows and len(rows) > 1:
-        rows = rows[rows["seasons"] == "pooled"]
-    return float(rows["RMSE"].iloc[0])

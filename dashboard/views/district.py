@@ -1,28 +1,29 @@
 """
-District profile (district agronomists and extension staff; phone in the field).
+District profile (officials: district agronomists, RAB and MINAGRI staff).
 
-"How is my district doing this season, compared with last year and with its neighbours?"
+"How is this district doing, compared with last year and with its neighbours, and what
+should we expect next season?"
 
-Besides the wireframe, this view adds three things for use in the field: the bordering
-districts side by side, a harvest calculator for one field (in m², ares or hectares, and
-100 kg bags) and a short summary to share by WhatsApp or SMS. The district is kept in the
-page link (?district=...), so a link to one district can be shared.
+The next-season outlook uses the trained model (dashboard/model.py). The bordering
+districts are shown side by side, and a short summary can be shared by WhatsApp or SMS.
+The district is kept in the page link (?district=...), so a link to one district can be
+shared.
 """
 
 from urllib.parse import quote
 
+import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from dashboard import charts, data, geo
-from dashboard.charts import GREY_LIGHT, RED_TEXT, SEASON_COLORS
+from dashboard import charts, data, geo, model
+from dashboard.charts import GREY_LIGHT, RED_TEXT, SEASON_COLORS, SEASON_LIGHT
 from dashboard.i18n import province_name, t
 from dashboard.views.common import change_note, fmt, season_picker, year_picker
+from dashboard.views.predict import season_choices
 
 TARGET = "maize_yield_kg_ha"
-BAG_KG = 100                                    # a standard sack of maize grain
-UNITS_HA = {"m2": 0.0001, "are": 0.01, "ha": 1.0}
-MEASURE_JUMP = 15                               # national plot share change (points) to flag
+MEASURE_JUMP = 15                             # national plot share change (points) to flag
 
 
 def pick_district(districts):
@@ -106,9 +107,9 @@ def render():
 
     # --- estimate next to the simple rule ------------------------------------
     with st.container(border=True):
-        estimate_panel(district, season, year)
+        outlook_panel(district, season)
 
-    # --- neighbours, field calculator, sharing -------------------------------
+    # --- neighbours and sharing ----------------------------------------------
     left, right = st.columns(2)
     with left, st.container(border=True):
         st.subheader(t("neighbours_title"))
@@ -123,17 +124,14 @@ def render():
         st.markdown(t("neighbours_text", district=district, rank=rank, n=len(values)))
 
     with right, st.container(border=True):
-        field_calculator(rows[TARGET], district, season, year)
-
-    with st.container(border=True):
         share_box(district, season, year, row, previous, nat[year], df)
 
 
 def history_chart(series, nat, district, season, year):
     fig = go.Figure()
     fig.add_bar(x=series.index.astype(str), y=series.values, name=district,
-                marker_color=[SEASON_COLORS[season] if y == year else charts.BLUE_LIGHT
-                              if season == "A" else "#f4b59a" for y in series.index],
+                marker_color=[SEASON_COLORS[season] if y == year else SEASON_LIGHT[season]
+                              for y in series.index],
                 hovertemplate="%{x}: %{y:,.0f} kg/ha<extra>" + district + "</extra>")
     fig.add_bar(x=nat.index.astype(str), y=nat.values, name=t("national_average"),
                 marker_color=GREY_LIGHT,
@@ -168,52 +166,23 @@ def weather_rows(df, district, season, row):
                    unsafe_allow_html=True)
 
 
-def estimate_panel(district, season, year):
-    est = data.estimates(district, year, season)
-    rule_error = data.typical_error(data.SIMPLE_RULE)
-    model, feature_set = data.BEST_MODEL.split(" | ")
-    model_error = data.typical_error(model, feature_set)
-    head, err = st.columns([3, 2])
-    head.subheader(t("estimate_title", season=season, year=year))
-    err.caption(t("estimate_error", rule=fmt(rule_error), model=fmt(model_error)))
-    if est is None:
-        st.info(t("estimate_none"))
-        return
-
-    def off(value):
-        gap = value - est["actual"]
-        return t("too_high" if gap > 0 else "too_low", gap=fmt(abs(gap)))
-
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        st.markdown(f'<div class="info"><div class="kpi-label">{t("actual_sas", year=year)}</div>'
-                    f'<div class="kpi-value">{fmt(est["actual"])}</div>'
-                    f'<div class="kpi-note">{t("actual_note")}</div></div>', unsafe_allow_html=True)
-    with c2:
-        charts.kpi(t("same_as_last_year"), fmt(est["rule"]), off(est["rule"]))
-    with c3:
-        charts.kpi(t("model_label"), fmt(est["model"]), off(est["model"]))
-    closer = "rule" if abs(est["rule"] - est["actual"]) < abs(est["model"] - est["actual"]) else "model"
-    st.markdown(t("estimate_text_" + closer, district=district))
-
-
-def field_calculator(history, district, season, year):
-    """Expected harvest of one field from the district's past yields for the season."""
-    st.subheader(t("field_title"))
-    st.caption(t("field_sub", district=district, season=season))
-    a, b = st.columns([3, 2])
-    size = a.number_input(t("field_size"), min_value=0.0, value=10.0, step=1.0)
-    unit = b.selectbox(t("field_unit"), list(UNITS_HA), index=1, format_func=lambda u: t("unit_" + u))
-    hectares = size * UNITS_HA[unit]
-    cases = [("field_low", history.min()), ("field_typical", history.median()),
-             ("field_good", history.max()), ("field_last", history.get(year))]
-    cols = st.columns(4)
-    for col, (label, yld) in zip(cols, cases):
-        kg = yld * hectares
+def outlook_panel(district, season):
+    """The trained model's estimate for the district's next season of this type, under a dry,
+    normal and wet season, with production in tonnes at the latest harvested area."""
+    year = max(y for s, y in season_choices()[0] if s == season)
+    inputs, last_year = model.defaults(district, season, year)
+    error = model.typical_error(season)
+    area = float(np.exp(inputs["log_harvested_area"]))
+    head, side = st.columns([3, 2])
+    head.subheader(t("outlook_title", season=season, year=year))
+    side.caption(t("outlook_basis", year=last_year, error=fmt(error)))
+    cols = st.columns(3)
+    for col, kind in zip(cols, ["dry", "normal", "wet"]):
+        value = model.estimate(season, {**inputs, **model.outlook(district, season, kind)})
         with col:
-            charts.kpi(t(label, year=year), f"{fmt(kg)} kg",
-                       t("bags", bags=f"{kg / BAG_KG:,.1f}") + f" · {fmt(yld)} kg/ha")
-    st.caption(t("field_note", ha=f"{hectares:,.2f}"))
+            charts.kpi(t("outlook_" + kind), f"{fmt(value)} kg/ha",
+                       t("outlook_production", tonnes=fmt(value * area / 1000), area=fmt(area)))
+    st.caption(t("outlook_note"))
 
 
 def share_box(district, season, year, row, previous, national, df):
