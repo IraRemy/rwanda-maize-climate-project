@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from dashboard import charts, data
-from dashboard.charts import BLUE, BLUE_LIGHT, GREY, GREY_LIGHT
+from dashboard.charts import GREEN, GREEN_LIGHT, GREY, GREY_LIGHT
 from dashboard.i18n import t, variable_name
 
 # Survey variables used by the models; the others are kept for comparison only.
@@ -112,13 +112,13 @@ def coverage_chart():
     fig = go.Figure(go.Heatmap(
         z=z, x=[str(y) for y in coverage.columns], y=[variable_name(v) for v in order],
         zmin=0, zmax=2, xgap=3, ygap=3, showscale=False,
-        colorscale=[[0, GREY_LIGHT], [0.33, GREY_LIGHT], [0.34, BLUE_LIGHT], [0.66, BLUE_LIGHT],
-                    [0.67, BLUE], [1, BLUE]],
+        colorscale=[[0, GREY_LIGHT], [0.33, GREY_LIGHT], [0.34, GREEN_LIGHT], [0.66, GREEN_LIGHT],
+                    [0.67, GREEN], [1, GREEN]],
         customdata=[[status[c] for c in r] for r in z],
         hovertemplate="%{y}, %{x}: %{customdata}<extra></extra>"))
     fig.update_yaxes(autorange="reversed", showgrid=False)
     fig.update_xaxes(side="top")
-    for value, color in [(2, BLUE), (1, BLUE_LIGHT), (0, GREY_LIGHT)]:
+    for value, color in [(2, GREEN), (1, GREEN_LIGHT), (0, GREY_LIGHT)]:
         fig.add_scatter(x=[None], y=[None], mode="markers", name=status[value],
                         marker=dict(size=12, symbol="square", color=color))
     fig = charts.style(fig, height=360)
@@ -140,7 +140,7 @@ def definition_check():
     fig.add_bar(y=rows.index.astype(str), x=rows["mean_pct_farmers"], orientation="h",
                 name=t("pct_farmers"), marker_color=GREY)
     fig.add_bar(y=rows.index.astype(str), x=rows["mean_pct_plots"], orientation="h",
-                name=t("pct_plots_used"), marker_color=BLUE)
+                name=t("pct_plots_used"), marker_color=GREEN)
     fig.update_yaxes(autorange="reversed")
     fig.update_xaxes(ticksuffix="%")
     fig.update_layout(barmode="group", bargap=0.3)

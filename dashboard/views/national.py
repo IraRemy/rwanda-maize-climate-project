@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from dashboard import charts, data, geo
-from dashboard.charts import BLUE, GREY, ORANGE, SEASON_COLORS, YIELD_SCALE
+from dashboard.charts import GREEN, GREY, GOLD, SEASON_COLORS, YIELD_SCALE
 from dashboard.i18n import province_name, t, variable_name
 from dashboard.views.common import change_note, fmt, open_district, season_picker, year_picker
 
@@ -143,9 +143,9 @@ def render():
         st.caption(t("rank_sub"))
         avg = df.groupby("district")[TARGET].mean().sort_values(ascending=False)
         ends = avg.iloc[[0, 1, 2, -3, -2, -1]]
-        charts.show(charts.hbar(list(ends.index), list(ends.values), [BLUE] * 3 + [GREY] * 3))
+        charts.show(charts.hbar(list(ends.index), list(ends.values), [GREEN] * 3 + [GREY] * 3))
         with st.expander(t("see_all", n=len(avg))):
-            charts.show(charts.hbar(list(avg.index), list(avg.values), [BLUE] * len(avg)))
+            charts.show(charts.hbar(list(avg.index), list(avg.values), [GREEN] * len(avg)))
 
         st.markdown(f"**{t('prov_title', season=season, year=year)}**")
         prov = sel.groupby("province")[TARGET].mean().sort_values(ascending=False)
@@ -213,7 +213,7 @@ def district_map(sel):
 def trend_chart(nat, season):
     """National average by year, Season A and B side by side; the chosen season stays bright."""
     fig = go.Figure()
-    for s, color in [("A", BLUE), ("B", ORANGE)]:
+    for s, color in [("A", GREEN), ("B", GOLD)]:
         fig.add_bar(x=nat.index.astype(str), y=nat[s], name=t("season_x", season=s),
                     marker_color=color, opacity=1 if s == season else 0.45,
                     hovertemplate="%{x}: %{y:,.0f} kg/ha<extra>" + t("season_x", season=s) + "</extra>")
