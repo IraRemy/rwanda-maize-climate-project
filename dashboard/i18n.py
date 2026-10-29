@@ -247,15 +247,12 @@ STRINGS = {
                    "prévision pour votre champ : sol, semences et engrais changent beaucoup."),
     "share_title": ("Share a summary (WhatsApp / SMS)", "Sangiza incamake (WhatsApp / SMS)",
                     "Partager un résumé (WhatsApp / SMS)"),
-    "share_text": ("Maize {district}, Season {season} {year}: {value} kg/ha ({change}). National average "
-                   "{national} kg/ha. Rainy days {days} (normal {normal}). Plots with inorganic fertilizer "
-                   "{fert}%. Source: NISR SAS.",
-                   "Ibigori {district}, Igihembwe {season} {year}: {value} kg/ha ({change}). Impuzandengo "
-                   "y'igihugu {national} kg/ha. Iminsi y'imvura {days} (bisanzwe {normal}). Imirima ifite "
-                   "ifumbire mvaruganda {fert}%. Inkomoko: NISR SAS.",
-                   "Maïs {district}, Saison {season} {year} : {value} kg/ha ({change}). Moyenne nationale "
-                   "{national} kg/ha. Jours de pluie {days} (normale {normal}). Parcelles avec engrais "
-                   "minéral {fert} %. Source : NISR SAS."),
+    "share_text": ("Maize {district} {season}{year}: {value} kg/ha ({change}), national {national}. "
+                   "Rainy days {days} (normal {normal}). Fertilized plots {fert}%. NISR SAS",
+                   "Ibigori {district} {season}{year}: {value} kg/ha ({change}), igihugu {national}. "
+                   "Iminsi y'imvura {days} (bisanzwe {normal}). Imirima ifumbiye {fert}%. NISR SAS",
+                   "Maïs {district} {season}{year} : {value} kg/ha ({change}), national {national}. "
+                   "Jours de pluie {days} (normale {normal}). Parcelles fertilisées {fert} %. NISR SAS"),
     "share_whatsapp": ("Send on WhatsApp", "Ohereza kuri WhatsApp", "Envoyer sur WhatsApp"),
     "share_length": ("{n} characters (one SMS holds 160)", "Inyuguti {n} (SMS imwe ifata 160)",
                      "{n} caractères (un SMS en contient 160)"),
