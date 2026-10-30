@@ -50,6 +50,10 @@ STRINGS = {
                    "Résultats du pipeline introuvables. Lancez d'abord `python main.py`."),
 
     # --- shared --------------------------------------------------------------
+    "period": ("Period", "Igihe", "Période"),
+    "all_districts": ("All districts", "Uturere twose", "Tous les districts"),
+    "download_chart_data": ("Download the data (CSV)", "Kuramo amakuru (CSV)", "Télécharger les données (CSV)"),
+    "evidence": ("Evidence", "Ibimenyetso", "Éléments"),
     "season": ("Season", "Igihembwe", "Saison"),
     "season_x": ("Season {season}", "Igihembwe {season}", "Saison {season}"),
     "year": ("Year", "Umwaka", "Année"),
@@ -536,11 +540,19 @@ def lang():
 
 
 def t(key, default=None, **values):
-    """The text of `key` in the chosen language, with placeholders filled."""
+    """The text of `key` in the chosen language, with placeholders filled. A missing
+    translation falls back to English."""
     entry = STRINGS.get(key)
     if entry is None:
         return default if default is not None else key
-    text = entry[_INDEX[lang()]] or entry[0]
+    index = _INDEX[lang()]
+    text = entry[index] if index < len(entry) and entry[index] else entry[0]
+    return text.format(**values) if values else text
+
+
+def tx(en, rw=None, fr=None, **values):
+    """Inline text for one page: English, with Kinyarwanda and French when given."""
+    text = {"en": en, "rw": rw, "fr": fr}.get(lang()) or en
     return text.format(**values) if values else text
 
 

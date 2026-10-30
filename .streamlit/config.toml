@@ -1,17 +1,18 @@
 [theme]
 base = "light"
-primaryColor = "#2f6b3a"
-backgroundColor = "#faf7ee"
-secondaryBackgroundColor = "#f1ecdc"
-textColor = "#1d2a1f"
+primaryColor = "#1e4d2b"
+backgroundColor = "#f7f8f6"
+secondaryBackgroundColor = "#eef1ec"
+textColor = "#22272b"
 font = "Nunito Sans:https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
 headingFont = "Fraunces:https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap"
 
 [theme.sidebar]
-backgroundColor = "#eef2e3"
+backgroundColor = "#ffffff"
 
 [server]
 headless = true
+maxUploadSize = 2
 
 [browser]
 gatherUsageStats = false
