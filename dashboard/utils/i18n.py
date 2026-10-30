@@ -484,9 +484,9 @@ STRINGS = {
                       "Modèle entraîné, pratiques {year} ; erreur habituelle ±{error} kg/ha"),
     "outlook_production": ("about {tonnes} t on {area} ha", "hafi toni {tonnes} kuri ha {area}",
                            "environ {tonnes} t sur {area} ha"),
-    "outlook_note": ("Try other practices and weather in the Yield estimator.",
-                     "Gerageza ubundi buryo n'ikirere muri Teganya umusaruro.",
-                     "Essayez d'autres pratiques et météos dans Estimer le rendement."),
+    "outlook_note": ("Try other practices and weather in the Maize Yield Predictor or the What-if Simulator.",
+                     "Gerageza ubundi buryo n'ikirere muri Teganya umusaruro w'ibigori.",
+                     "Essayez d'autres pratiques et météos dans le Prédicteur ou le Simulateur."),
 
     # --- provinces -----------------------------------------------------------
     "prov_Kigali City": ("City of Kigali", "Umujyi wa Kigali", "Ville de Kigali"),

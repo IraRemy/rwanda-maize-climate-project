@@ -152,7 +152,8 @@ def number(feature, season, value, key):
     low, high = slider_range(feature, season, value)
     info = INPUTS[feature]
     return float(st.slider(label(feature), low, high, float(round(value / info["step"]) * info["step"]),
-                           step=info["step"], help=tx(*info["help"]), key=key))
+                           step=info["step"], format="%d" if info["step"] >= 1 else "%.1f",
+                           help=tx(*info["help"]), key=key))
 
 
 def collect_inputs(full):
@@ -196,9 +197,10 @@ def collect_inputs(full):
         inputs[feature] = number(feature, season, reference[feature], f"{feature}_{key}")
 
     st.markdown(f"#### 3 · {tx('Expected weather', 'Ikirere witeze', 'Météo attendue')}")
-    kind = st.segmented_control(tx("Weather outlook", "Uko ikirere kizaba", "Perspective météo"),
-                                ["dry", "normal", "wet", "custom"], default="normal",
-                                key=f"outlook_{key}", format_func=lambda k: t("outlook_" + k)) or "normal"
+    # a horizontal radio wraps onto a second line on a phone, so every choice stays visible
+    kind = st.radio(tx("Weather outlook", "Uko ikirere kizaba", "Perspective météo"),
+                    ["dry", "normal", "wet", "custom"], index=1, horizontal=True,
+                    key=f"outlook_{key}", format_func=lambda k: t("outlook_" + k))
     if kind != "custom":
         inputs.update(model.outlook(district, season, kind))
     st.caption(t("weather_help", district=district, season=season))
@@ -253,9 +255,9 @@ def predictor(full):
             run(district, season, year, inputs, reference, hectares, signature)
         result = st.session_state.get("prediction")
         if result is None:
-            st.info(tx("Set the inputs on the left and press Estimate yield.",
-                       "Shyiraho amakuru ibumoso hanyuma ukande Teganya umusaruro.",
-                       "Réglez les entrées à gauche puis appuyez sur Estimer le rendement."))
+            st.info(tx("Set the inputs, then press Estimate yield.",
+                       "Shyiraho amakuru, hanyuma ukande Teganya umusaruro.",
+                       "Réglez les entrées, puis appuyez sur Estimer le rendement."))
         else:
             if result["signature"] != signature:
                 st.warning(tx("The inputs changed: press Estimate yield again to update.",

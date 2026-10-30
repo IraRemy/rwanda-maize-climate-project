@@ -32,8 +32,8 @@ def pick_district(districts):
     linked = st.query_params.get("district")
     current = st.session_state.get("district_choice") or (linked if linked in districts else None)
     current = current if current in districts else districts[0]
-    choice = st.selectbox(t("district"), districts, index=districts.index(current),
-                          format_func=lambda d: f"{d} · {province_name(data.DISTRICT_PROVINCE[d])}")
+    # the province is shown above the title, so the list stays short enough not to be cut
+    choice = st.selectbox(t("district"), districts, index=districts.index(current))
     st.session_state["district_choice"] = choice
     st.query_params["district"] = choice
     return choice
@@ -105,7 +105,7 @@ def profile():
 
     title, controls = st.columns([2, 3], vertical_alignment="bottom")
     with controls:
-        c1, c2, c3 = st.columns([3, 3, 2])
+        c1, c2, c3 = st.columns([4, 3, 2])
         with c1:
             district = pick_district(districts)
         with c2:
@@ -249,6 +249,6 @@ def share_box(district, season, year, row, previous, national, df):
              national=fmt(national), days=fmt(row["rainy_days"]), normal=fmt(normal_days),
              fert=fmt(row["inorganic_fertilizer_pct_plots"]))
     st.code(text, language=None, wrap_lines=True)
-    a, b = st.columns([1, 3], vertical_alignment="center")
+    a, b = st.columns([2, 3], vertical_alignment="center")
     a.link_button(t("share_whatsapp"), "https://wa.me/?text=" + quote(text))
     b.caption(t("share_length", n=len(text)))
