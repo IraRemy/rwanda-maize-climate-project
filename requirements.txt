@@ -11,6 +11,7 @@ pytest==9.1.1          # automatic checks (tests/)
 jupyter==1.1.1         # exploratory notebook (notebooks/)
 streamlit==1.66.1      # dashboard (dashboard/)
 plotly==7.1.0          # dashboard charts and maps
+fpdf2==2.9.0           # dashboard PDF reports
 
 # Optional, only for src/data/climate_extraction.py (rebuild climate files on Google Earth Engine):
 # pip install earthengine-api
