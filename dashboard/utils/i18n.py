@@ -22,6 +22,12 @@ STRINGS = {
     # --- app shell -----------------------------------------------------------
     "app_title": ("Maize Yield Rwanda", "Umusaruro w'Ibigori mu Rwanda", "Rendement du maïs au Rwanda"),
     "language": ("Language", "Ururimi", "Langue"),
+    "tagline": ("Data-Driven Insights for Better Maize Production in Rwanda",
+                "Amakuru ashingiye ku mibare yo kongera umusaruro w'ibigori mu Rwanda",
+                "Des données pour une meilleure production de maïs au Rwanda"),
+    "not_affiliated": ("Independent academic project; not affiliated with MINAGRI, NISR or RAB.",
+                       "Umushinga w'ubushakashatsi bwigenga; ntushamikiye kuri MINAGRI, NISR cyangwa RAB.",
+                       "Projet académique indépendant ; sans lien officiel avec le MINAGRI, le NISR ou la RAB."),
     "nav_national": ("National overview", "Igihugu cyose", "Vue nationale"),
     "nav_district": ("District profile", "Umwirondoro w'akarere", "Profil du district"),
     "nav_quality": ("Data quality", "Ubuziranenge bw'amakuru", "Qualité des données"),
