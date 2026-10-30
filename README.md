@@ -43,7 +43,7 @@ Stage 0 checks every raw file against data/raw_manifest.csv before stage 1 start
 | 3. Clean and build features | `src/features/build_features.py` | `data/processed/rwanda_maize_model_ready.csv` |
 | 3b. Validate before modelling | `src/data/validate_dataset.py` | `outputs/dataset/` (dataset, data dictionary, coverage, logs) |
 | 4. Train and test models | `src/models/train_models.py` | `outputs/tables/model_comparison.csv`, ... |
-| 4b. Train the dashboard model on all years | `src/models/final_model.py` | `outputs/models/maize_yield_model.joblib` |
+| 4b. Save the evaluated model for the dashboard | `src/models/final_model.py` | `outputs/models/maize_yield_model.joblib` |
 | 5. Rolling check 2020-2025 | `src/models/rolling_check.py` | `outputs/tables/rolling_check.csv` |
 | 6. Bootstrap model differences | `src/models/compare_models.py` | `outputs/tables/model_difference_bootstrap.csv` |
 | 6b. Grouped test on unseen districts | `src/models/district_holdout.py` | `outputs/tables/district_holdout.csv` |
@@ -125,57 +125,86 @@ git diff --stat outputs/tables
 If you deliberately add or replace raw data, record the new files with
 `python -m src.data.raw_manifest --write`.
 
-## Dashboard
+## Dashboard: Rwanda Maize Intelligence
+
+*Data-Driven Insights for Better Maize Production in Rwanda.* A decision-support platform
+built on the project's validated dataset and its evaluated model. It is an independent
+academic project and is not affiliated with MINAGRI, NISR or RAB.
 
 ```
-python -m dashboard.services.auth add USERNAME "Full name" "Institution"   # once, for each official
+python -m dashboard.services.auth add USERNAME "Full name" "Institution"   # once per officer
 streamlit run dashboard/app.py
 ```
 
-The dashboard puts the cleaned data and the trained model to work for two kinds of users.
-Each signs in on the first page and sees only their own pages.
+**Why Streamlit:** the project is a Python pipeline (pandas, scikit-learn). Streamlit runs
+the saved sklearn model and the project's own functions directly, without a separate web
+backend, and gives interactive Plotly charts, maps and downloads that work on a phone.
 
-| User | Sign-in | Pages |
+### Two portals
+
+| Portal | Access | Pages |
 |---|---|---|
-| Farmer or citizen | no account, name optional | **Yield estimator** |
-| Government official (MINAGRI, RAB, NISR, districts) | username and password | National overview, District profile, Yield estimator with a policy scenario, Data quality |
+| **Farmers & Citizens** | open, no account | Farmer home, Maize Yield Predictor, My district, Insights & guidance |
+| **Government & Officers** | sign-in | National Overview, Yield Analysis, Climate Insights, Farming Practices, Risk & Decision Support, District Intelligence, Maize Yield Predictor (full), What-if Simulator, Reports & Downloads |
+| Administration | sign-in | Data Explorer, Data Quality & Model Monitoring |
+| Both | open | Home (two entry points), About the Project |
 
-**Yield estimator.** The user picks a district and a coming season, enters the size of their
-field and changes the inputs they want to test: the share of maize plots with mineral or
-organic fertilizer, irrigation, and the expected weather (drier, usual, wetter, or their own
-values). The trained model returns the expected yield with its usual error, the harvest of
-the field in kg and 100 kg bags, what each changed input added or removed, and a short text
-to share on WhatsApp or SMS. Inputs start from the district's latest survey values.
+Government pages are only registered after sign-in, so their links do not open for anyone
+else. Accounts are kept in `.streamlit/secrets.toml` (not in git) as salted PBKDF2 hashes;
+after 5 wrong passwords sign-in pauses for 30 seconds.
 
-**Policy scenario (officials).** The same model for all 30 districts at once: for example
-10 more points of plots with mineral fertilizer in every district, shown as yield, tonnes of
-maize by district and a downloadable table.
+### The predictor uses the evaluated model
 
-**The model** is Stage 5c (`src/models/final_model.py`): the most accurate model on the unseen
-test years (Ridge with all features, one model per season, about 223 kg/ha error),
-refitted on every season. It is saved to `outputs/models/`; if that file is missing, the
-dashboard trains the same model from `outputs/dataset/` when it starts.
+Stage 5 trained and tested the models but did not save them. Stage 5c
+(`src/models/final_model.py`, `python main.py --start final`) rebuilds the best model
+**exactly as it was evaluated** with the Stage 5 code (Ridge regression, all features
+including last year's yield, one model per season, trained on 2018-2023), checks that it
+reproduces the saved test predictions, and saves it with its metadata to
+`outputs/models/maize_yield_model.joblib` (in git, 5 KB).
 
-Other pages for officials: the national map with province averages and flagged yield jumps,
-a district profile with its history, weather against normal, neighbouring districts and a
-next-season outlook, and the data quality checks with the source of every value.
+- **Inputs:** exactly the model's 13 features in training order. District is not a model
+  input; it fills the inputs with the district's latest survey values and gives the
+  comparisons. Weather can be set as drier / usual / wetter (the district's own 20th / 50th
+  / 80th percentile seasons) or entered value by value.
+- **Checks:** impossible values are refused; values outside the 2019-2025 data are flagged as
+  extrapolation (including years after the tested ones).
+- **Accuracy shown:** test RMSE 223 kg/ha, MAE 160, R² 0.75 (Stage 5 tables). Each estimate
+  has the model's real error range: 8 in 10 test seasons fell inside it. No confidence
+  percentage is invented.
+- **Explanation:** exact contribution of every input (for a linear model these equal SHAP
+  values), and a response curve per input in the simulator.
+- **History and reports:** predictions are kept for the session only, and can be downloaded
+  as CSV, Excel or a PDF report.
 
-Made for use in Rwanda:
+### Analysis pages
 
-- **Kinyarwanda, English and French**, switchable on every page (`?lang=rw` in the link).
-- **Rwanda's agricultural calendar.** The season in the field today (Season A:
-  September-February, Season B: March-June) is the default season to estimate.
-- **Local units.** Field size in m², ares or hectares, harvest in kg and 100 kg bags.
-- **Provinces** with their official names in each language (e.g. Intara y'Iburasirazuba).
-- **Works on a phone**, with light maps, and a printable briefing for officials.
-- **An agricultural look:** leaf green, maize gold and soil colours, with the Fraunces and
-  Nunito Sans fonts.
+Every number is computed from the data when the page opens; nothing is typed in. Climate and
+practice relationships are shown both across all district-seasons and within districts
+(each season against the district's own normal), with p-values, and always as
+associations. Risk categories count five documented flags (low yield, declining trend, high
+variability, low yield in dry seasons, little irrigation); the rules are shown on the page.
+Reports (national, district, climate, practices, comparison, prediction) are PDFs with
+filters, indicators, charts, interpretation, sources, method notes and date.
 
-Official accounts are stored in `.streamlit/secrets.toml` (not in git) as salted PBKDF2
-hashes, never as passwords. After 5 wrong passwords, sign-in pauses for 30 seconds. The map
-needs the GADM boundaries in `data/raw/boundaries/` (see Data sources); without them it shows
-one dot per district. The Kinyarwanda and French text is in `dashboard/i18n.py` and should be
-checked by a native speaker before wider use.
+### Languages, devices and settings
+
+- Kinyarwanda, English and French: the farmer pages, the predictor, the navigation and the
+  home page are in all three; the government analysis pages are in English. The text should
+  be checked by a native speaker before wide use.
+- Phone-first farmer pages with large buttons; the layout stacks to one column.
+- Paths can be set with environment variables (`MAIZE_OUTPUTS_DIR`, `MAIZE_BOUNDARY_FILE`,
+  `MAIZE_SECRETS_FILE`, see `dashboard/config.py`). The map needs the GADM boundaries in
+  `data/raw/boundaries/` (see Data sources); without them it shows one dot per district.
+
+```
+dashboard/
+    app.py          navigation by portal and role
+    config.py       paths and settings
+    services/       data loading, model inference, analytics, reports, geography, sign-in
+    components/     theme, chart builders, shared controls
+    utils/          translations, agricultural calendar
+    views/          one module per page
+```
 
 ## Project structure
 
@@ -232,6 +261,6 @@ See [docs/modelling_report.md](docs/modelling_report.md) for details.
 ## Tools
 
 Python, pandas, NumPy, scikit-learn, statsmodels, Matplotlib, Jupyter, pytest, Google Earth Engine,
-Streamlit, Plotly.
+Streamlit, Plotly, fpdf2.
 
 
