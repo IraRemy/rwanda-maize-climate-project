@@ -9,6 +9,8 @@ TITLE = ("Implementation of a Reproducible Data Integration Pipeline for Machine
 STUDENT_NAME = "[Your full name]"
 STUDENT_ID = "[Student ID]"
 SUPERVISOR = "[Supervisor's name]"
+# Replaces the template's sample date on the title, approval and declaration pages.
+SUBMISSION_DATE = "[Submission date, 2027]"
 
 ABSTRACT = [
     "Maize is a priority crop in Rwanda, and district yields vary strongly between seasons. Official district "
@@ -30,11 +32,17 @@ ABSTRACT = [
     "assuming last year's yield. For unseen districts, the models barely improved on the national seasonal "
     "average. Seasonal climate summaries did not improve the estimates once the district was known. Within "
     "districts, a larger share of plots receiving inorganic fertilizer was robustly associated with higher "
-    "yield. The project provides a tested, validated and reusable path from official public data to evaluated "
-    "yield estimates.",
+    "yield.",
+    "Finally, the validated data and the best evaluated model were put to use in a decision-support "
+    "dashboard, Rwanda Maize Intelligence. It has an open portal for farmers, in Kinyarwanda, English and "
+    "French, and a signed-in portal for government and agricultural officers. Its yield predictor uses the "
+    "saved model, which reproduces the evaluated test predictions, and always shows the model's measured "
+    "error range and the reasons behind each estimate. The project provides a tested, validated and reusable "
+    "path from official public data to evaluated yield estimates that people can use.",
 ]
 
-KEYWORDS = "Data integration, Reproducibility, Machine learning, Maize yield, Climate data, Rwanda"
+KEYWORDS = ("Data integration, Reproducibility, Machine learning, Maize yield, Climate data, "
+            "Decision-support dashboard, Rwanda")
 
 DEDICATION = ("I dedicate this work to my family, who inspired me and taught me the value of hard work "
               "and perseverance.")
@@ -74,14 +82,18 @@ ABBREVIATIONS = [
     ("ML", "Machine Learning"),
     ("NISR", "National Institute of Statistics of Rwanda"),
     ("OLS", "Ordinary Least Squares"),
+    ("PBKDF2", "Password-Based Key Derivation Function 2"),
+    ("PDF", "Portable Document Format"),
     ("PSTA", "Strategic Plan for Agriculture Transformation"),
     ("R²", "Coefficient of determination"),
     ("RF", "Random Forest"),
     ("RMSE", "Root Mean Squared Error"),
     ("RQ", "Research Question"),
     ("SAS", "Seasonal Agricultural Survey"),
+    ("RAB", "Rwanda Agriculture and Animal Resources Development Board"),
     ("SD", "Standard Deviation"),
     ("SHA-256", "Secure Hash Algorithm, 256-bit"),
+    ("SHAP", "SHapley Additive exPlanations"),
     ("Tmax / Tmin", "Daily maximum / minimum air temperature"),
 ]
 
@@ -95,27 +107,33 @@ APPENDICES = [
          "src/data/               stages 0a-2 and 4: extraction, verification, cleaning,\n"
          "                        merge, validation\n"
          "src/features/           stage 3: feature building\n"
-         "src/models/             stages 5-8: models, rolling check, bootstrap, unseen districts\n"
+         "src/models/             stages 5-8: models, saved evaluated model, rolling check,\n"
+         "                        bootstrap, unseen districts\n"
          "src/analysis/           stage 9: panel regression\n"
          "src/visualization/      stage 10: figures and maps\n"
+         "dashboard/              decision-support dashboard (Streamlit): config, services,\n"
+         "                        components, utils (languages, calendar), views (pages)\n"
          "notebooks/              exploratory analysis notebook\n"
          "outputs/dataset/        delivered dataset, data dictionary, coverage, checks, logs\n"
          "outputs/tables/         result tables (CSV)\n"
+         "outputs/models/         the evaluated model used by the dashboard\n"
          "outputs/figures/        figures (PNG)\n"
          "tests/                  automatic checks (pytest)\n"
          "reports/                thesis drafts and build scripts\n"
          "main.py                 runs the whole pipeline"),
-    P("To reproduce all results on a new computer:"),
+    P("To reproduce all results on a new computer and open the dashboard:"),
     CODE("python -m venv .venv\n"
          ".venv\\Scripts\\activate            # Windows\n"
          "pip install -r requirements.txt\n"
          "python main.py                    # about 10 minutes\n"
-         "python -m pytest                  # 11 tests\n"
-         "git diff --stat outputs           # empty if results reproduced"),
+         "python -m pytest                  # 78 tests\n"
+         "git diff --stat outputs           # empty if results reproduced\n"
+         "python -m dashboard.services.auth add USERNAME \"Full name\" \"Institution\"\n"
+         "streamlit run dashboard/app.py    # opens the dashboard in a browser"),
 
     AH("Project Gantt Chart / Timeline"),
-    F("reports/thesis_build/figures/gantt.png", "Approximate project timeline, March to December 2026.",
-      15.5, label="Figure B.1"),
+    F("reports/thesis_build/figures/gantt.png", "Project timeline from March 2026 to graduation in August "
+      "2027. Work after October 2026 is planned.", 15.5, label="Figure B.1"),
 
     AH("Source Code Listing / Repository Link"),
     P("The complete source code, tests, result tables and figures are available in the project "
@@ -149,4 +167,32 @@ APPENDICES = [
              ["Model", "Feature set", "Seasons", "RMSE", "MAE", "MAPE %", "R²"],
              [1900, 2600, 1050, 850, 850, 850, 600], label="Table E.1",
              number_format={"RMSE": "{:.0f}", "MAE": "{:.0f}", "MAPE_%": "{:.1f}", "R2": "{:.2f}"}),
+
+    AH("Dashboard Pages and User Guide"),
+    P("The dashboard opens on a home page with two entry points. The Farmers & Citizens portal needs no "
+      "account; the Government & Officers portal needs an account created with the command in Appendix A. "
+      "Every page can be switched between Kinyarwanda, English and French in the sidebar (the government "
+      "analysis pages are in English in the current version)."),
+    T("Pages of the dashboard and what each is for",
+      ["Portal", "Page", "What the user can do"],
+      [
+          ["Both", "Home", "Read what the platform is and choose a portal"],
+          ["Farmers", "Farmer home", "Open the predictor; see the district's latest yields and three findings"],
+          ["Farmers", "Maize Yield Predictor", "Estimate a coming season's yield and the harvest of one field"],
+          ["Farmers", "My district", "Yield, weather and farming practices of one district in simple words"],
+          ["Farmers", "Insights & guidance", "Findings from the data, and general advice kept separate from them"],
+          ["Officers", "National Overview", "Headline indicators, district map, national trend, automatic insights"],
+          ["Officers", "Yield Analysis", "Rankings, top and bottom 10, trends, Season A vs B, spread, production"],
+          ["Officers", "Climate Insights", "Climate trends, correlations, heatmap, weather in poor seasons"],
+          ["Officers", "Farming Practices", "Fertilizer and irrigation adoption and their association with yield"],
+          ["Officers", "Risk & Decision Support", "Five documented flags per district and observations with evidence"],
+          ["Officers", "District Intelligence", "One district in depth, next-season outlook, compare districts"],
+          ["Officers", "Predictor (full)", "The predictor with every model input visible"],
+          ["Officers", "What-if Simulator", "Change inputs, response curves, scenario for all 30 districts"],
+          ["Officers", "Reports & Downloads", "Six PDF reports with their data in CSV and Excel"],
+          ["Admin", "Data Explorer", "Search, filter, sort and download the dataset and dictionary"],
+          ["Admin", "Data Quality & Monitoring", "Checks, coverage, model card, estimates against actual yields"],
+          ["Both", "About the Project", "Objective, data, methods, metrics and limitations"],
+      ],
+      widths=[1300, 2700, 5350], label="Table F.1"),
 ]

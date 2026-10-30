@@ -13,8 +13,9 @@ CH5 = [
       "and then with interpretation. Section 5.1.1 describes how the pipeline was tested and validated. "
       "Section 5.2 reports the results in the order of the research questions: the integrated dataset and its "
       "reproducibility (RQ1), the accuracy of the models on unseen years and unseen districts (RQ2), the "
-      "contribution of climate (RQ3) and the panel regression (RQ4). Section 5.3 discusses the results in the "
-      "light of the objectives and the literature, and Section 5.4 sets out the limitations of the findings."),
+      "contribution of climate (RQ3) and the panel regression (RQ4), followed by the dashboard (Objective 6). "
+      "Section 5.3 discusses the results in the light of the objectives and the literature, and Section 5.4 "
+      "sets out the limitations of the findings."),
 
     H3("Testing and Validation Strategy"),
     P("Quality was assured at four levels. **Unit tests** check individual cleaning functions on small, "
@@ -23,7 +24,9 @@ CH5 = [
       "an assumption is broken, for example a duplicated key, a conflicting duplicate or a SAS row without "
       "climate. Finally, the **validation stage** runs 23 named checks on the integrated dataset and stops the "
       "pipeline before modelling if any of them fails. The unit and data tests are written with pytest and "
-      "run with one command; Table 5.1 lists them."),
+      "run with one command. The dashboard has its own tests, which open every page with Streamlit's testing "
+      "tool and check the model and analysis services directly. Table 5.1 lists all the tests, with the "
+      "dashboard tests grouped by purpose."),
     T("Automatic tests and what each one checks",
       ["Test", "Type", "What it checks"],
       [
@@ -38,11 +41,19 @@ CH5 = [
           ["Missing values only in the 2018 lag", "Data", "The model-ready table has no other missing values"],
           ["Lag is the previous year of the same district and season", "Data", "Spot checks for Bugesera 2020 A and Musanze 2025 B"],
           ["Raw files match the manifest", "Data", "All 18 raw files have their recorded checksum"],
+          ["Saved model reproduces Stage 5", "Dashboard", "All 120 test predictions match; metrics equal the Stage 5 tables"],
+          ["Explanations and input checks", "Dashboard", "Contributions add up to the estimate; impossible values refused, unusual ones flagged"],
+          ["Analysis, reports and uploads", "Dashboard", "Indicators equal the data; risk flags add up; every report is a PDF; bad uploads rejected"],
+          ["Pages, languages and filters", "Dashboard", "Every page opens, public pages in 3 languages; narrowest filters give a message, not an error"],
+          ["Sign-in and text", "Dashboard", "Officer pages need sign-in; passwords checked; every text exists with the same placeholders"],
       ],
-      widths=[2900, 900, 5550]),
-    P("All 11 tests pass, and all 23 validation checks pass; the full list of checks is given in Appendix D. "
-      "In addition, reproducibility was tested end to end: the complete pipeline was rerun from the raw files, "
-      "and the regenerated dataset, result tables and figures were compared with the stored versions."),
+      widths=[2900, 1100, 5350]),
+    P("All 78 tests pass: 11 for the pipeline and 67 for the dashboard. All 23 validation checks pass; the "
+      "full list of checks is given in Appendix D. In addition, reproducibility was tested end to end: the "
+      "complete pipeline was rerun from the raw files, and the regenerated dataset, result tables and figures "
+      "were compared with the stored versions. Because automatic tests cannot see how a page looks, the "
+      "dashboard was also checked on screenshots taken in a headless browser at laptop width and at the "
+      "width of a phone."),
 
     H2("Results"),
 
@@ -270,12 +281,59 @@ CH5 = [
       "in four of the five (p = 0.054 with only one temperature variable). Irrigation is negative in every "
       "version but significant in only three. Organic fertilizer is never significant."),
 
+    H3("The decision-support dashboard (Objective 6)"),
+    P("The dashboard was implemented with 19 pages in two portals (Appendix F). Figure 5.8 shows the home "
+      "page with its two entry points, and Figure 5.9 the National Overview for officers. All of its "
+      "indicators are computed from the integrated dataset; for the full period they show an average yield "
+      "of 1,384 kg/ha, about 3.97 million tonnes of maize over the 16 seasons, and Nyagatare and Nyarugenge "
+      "as the highest- and lowest-yielding districts."),
+    F("reports/thesis_build/figures/dash_home.png", "Home page of the dashboard, with the entry points for "
+      "farmers and citizens and for government and agricultural officers.", 15.0),
+    F("reports/thesis_build/figures/dash_national.png", "National Overview: headline indicators, the district "
+      "yield map (red = lower, green = higher) and the history of the selected district.", 15.0),
+    P("**The saved model is the evaluated model.** The rebuilt Ridge model reproduced all 120 Stage 5 test "
+      "predictions with a largest difference of 0.05 kg/ha, which is only the rounding of the stored table. "
+      "Its test metrics are therefore those of Table 5.3: RMSE 223 kg/ha, MAE 160 kg/ha, MAPE 10.5 percent "
+      "and R² 0.75. Its errors on the test rows set the error range shown to users. In Season A, the actual "
+      "yield was between 136 kg/ha below and 429 kg/ha above the estimate in 8 of 10 test rows; in Season B, "
+      "between 169 kg/ha below and 176 kg/ha above. The Season A range is lopsided because the model "
+      "underestimated the 2024 rise."),
+    P("**A worked example.** Figure 5.10 shows the predictor for Bugesera in Season A 2027, with the "
+      "district's 2025 survey values and its usual weather. The model estimates 2,028 kg/ha (2.03 t/ha), "
+      "likely between 1,892 and 2,457 kg/ha, which is above Bugesera's Season A average of 1,437 kg/ha. The "
+      "explanation shows why: compared with an average training season (1,514 kg/ha), the year trend adds "
+      "325 kg/ha and the share of plots with mineral fertilizer 83 kg/ha. Because 2027 is after the last "
+      "tested year, the page warns that the trend is being extended. Choosing a drier or a wetter season "
+      "changes the estimate by at most about 60 kg/ha, far less than the error range, which matches the "
+      "finding of Section 5.2 that seasonal weather adds little to the estimate. Figure 5.11 shows the same "
+      "result on a phone."),
+    F("reports/thesis_build/figures/dash_predictor.png", "Maize Yield Predictor: inputs filled from the "
+      "district's latest survey (left) and the estimate with its error range, comparisons and the "
+      "warning about the year (right).", 14.0),
+    F("reports/thesis_build/figures/dash_phone.png", "The predictor's result on a phone-sized screen.", 6.5),
+    P("**Scenarios and risk.** In the What-if Simulator, raising the share of plots with mineral fertilizer by "
+      "10 points in every district raises the model's average estimate for Season A 2027 by 27 kg/ha, about "
+      "6,500 tonnes of maize at the latest harvested areas, with the largest gain in Nyagatare. This is "
+      "smaller than the +125 kg/ha per 15.5 points found by the panel regression, because the prediction "
+      "model also uses last year's yield and is shrunk by its penalty; the two numbers answer different "
+      "questions. On the Risk & Decision Support page (Figure 5.12), one district is in the High category "
+      "(Nyarugenge), 13 are Moderate and 16 Low."),
+    F("reports/thesis_build/figures/dash_risk.png", "Risk & Decision Support: categories by district and the "
+      "flags behind them.", 15.0),
+    P("**A finding from the dashboard analysis.** Comparing each district's poor seasons (lowest quarter of "
+      "its own yields) with its other seasons showed that poor seasons were on average 24 mm wetter, not "
+      "drier (p = 0.012). Within districts, the strongest climate association with yield was a warmer "
+      "minimum temperature (r = +0.21). Together with the panel regression, this suggests that in Rwanda's "
+      "cool highlands, cold and wet seasons, rather than drought, are the more common problem for maize at "
+      "district level."),
+
     H2("Discussion"),
     P("**Did the project meet its objectives?** The pipeline integrates the three sources into a complete, "
       "validated dataset and reproduces every result exactly from the raw files. This is the main contribution, "
       "and it fully meets Objectives 2 and 3. The models were trained and evaluated as planned, on unseen years "
       "and unseen districts (Objective 4), and the results were interpreted with a panel regression "
-      "(Objective 5)."),
+      "(Objective 5). The dashboard (Objective 6) works and is tested, but its usefulness has not yet been "
+      "judged by the people it is meant for."),
     P("**What did validation change?** Validating the pipeline against the source files was not a formality. "
       "It showed that seven values previously treated as missing, and filled with a district average, were in "
       "fact genuine zeros or could be read from the source. It also showed that the farmer-based fertilizer "
@@ -324,6 +382,18 @@ CH5 = [
       "measured, or a factor the data do not capture, such as seed, prices or policy, cannot be ruled out. "
       "Most of the Season A prediction error stems from this rise. It is a good example of the value of an "
       "integrated dataset: it turns an anomaly into specific questions that can be put to the data provider."),
+    P("**What did building the dashboard teach?** Putting the model in front of users forced questions that "
+      "the evaluation alone had not raised. The first was which model to show: because no model had been "
+      "saved, it would have been easy to train a new one, but its accuracy would have been unknown. "
+      "Rebuilding and checking the evaluated model keeps the promise made in Chapter 3 that every number "
+      "shown can be traced to a tested result. The second was how to be honest about uncertainty. The "
+      "measured error range is wide, especially in Season A, and the dashboard shows it next to every "
+      "estimate rather than a single confident number. This follows the advice of Rose et al. that "
+      "decision-support tools should show their limits [@rose2016]. The third was that the model's response "
+      "to weather is small. Rather than hide this, the predictor states it, because a farmer who expects the "
+      "weather setting to change the estimate a lot deserves to know why it does not. Finally, the "
+      "dashboard's explanations show that, for a year such as 2027, much of the estimate comes from extending "
+      "the trend of 2019 to 2023. This is the model's weakest assumption, and the dashboard flags it."),
 
     H2("Limitation of the Findings"),
     B([
@@ -345,6 +415,14 @@ CH5 = [
         "the risk that the conclusions depend on that choice.",
         "**Association, not causation.** The panel regression controls for many confounders but cannot prove "
         "that a practice causes higher yield.",
+        "**Dashboard not yet tested with users.** The dashboard has passed its automatic and visual tests, but "
+        "no farmer or officer has used it yet, so its usefulness and clarity are not proven.",
+        "**District, not field, estimates.** The predictor estimates a district average. The farming inputs "
+        "are district shares, not one farmer's choices, and the harvest shown for a field is that average "
+        "multiplied by the field's area.",
+        "**Translations and hosting.** The Kinyarwanda and French text was written for this prototype and still "
+        "needs review by agricultural extension staff. The government analysis pages are in English only. "
+        "The dashboard runs on a laptop and has not been hosted for public use.",
     ]),
 ]
 
@@ -369,6 +447,18 @@ CH6 = [
       "estimates once the district was known, a result confirmed by a bootstrap test and a rolling check over "
       "six years. A panel regression showed that, within districts, a larger share of plots receiving "
       "inorganic fertilizer is robustly associated with higher yield."),
+    P("Finally, the validated data and the evaluated model were brought together in a decision-support "
+      "dashboard, Rwanda Maize Intelligence. Farmers can open it without an account, in Kinyarwanda, English "
+      "or French, to see their district and estimate a coming season's yield; officers sign in to explore "
+      "national and district results, risks and scenarios, and to download reports. The dashboard uses the "
+      "saved model only after checking it against the evaluated test predictions, and it shows every "
+      "estimate with its measured error range and an exact explanation."),
+    P("Working on this project in my final year taught me that most of the effort, and most of the value, "
+      "lies before and after the model: in getting the data right and checkable, and in presenting the "
+      "results honestly to the people who might act on them. Several of the most useful findings were "
+      "things that did not work as I first expected, such as models that could not beat \"same as last "
+      "year\" and climate variables that did not help. I have tried to report them as clearly as the "
+      "results that did."),
 
     H2("Achievement and Objectives"),
     B([
@@ -378,7 +468,7 @@ CH6 = [
         "complete dataset of 480 district-seasons, with checked one-to-one joins, an extraction log, a "
         "value-repair log, a data dictionary and a validation stage of 23 checks, all of which pass.",
         "**Objective 3 (reproducibility): Achieved.** One command runs every stage; raw files are verified by "
-        "SHA-256 checksums; versions and seeds are fixed; 11 automatic tests pass; and a full rerun reproduced "
+        "SHA-256 checksums; versions and seeds are fixed; 11 pipeline tests pass; and a full rerun reproduced "
         "the dataset, all result tables and all figures exactly. The climate extraction is written as code but "
         "has not yet been rerun against the archived files, so that step is documented rather than verified.",
         "**Objective 4 (models and evaluation): Achieved.** Three model families and seven feature sets were "
@@ -387,6 +477,9 @@ CH6 = [
         "**Objective 5 (interpretation and future work): Achieved.** The panel regression measured the "
         "associations and their robustness, the 2024 Season A rise was analysed, and recommendations are given "
         "below.",
+        "**Objective 6 (decision-support dashboard): Achieved as a tested prototype.** The dashboard has 19 "
+        "pages in two portals, uses the evaluated model, and passes 67 automatic tests. Its evaluation with "
+        "farmers and officers is planned for the spring semester of 2027, before I graduate in August 2027.",
     ]),
 
     H2("Limitations"),
@@ -394,11 +487,22 @@ CH6 = [
       "reliance on survey estimates whose definitions changed in some years. The climate extraction depends on "
       "Google Earth Engine and on providers that may reprocess their data, which is why the pipeline starts "
       "from archived, checksummed exports. The raw data cannot be shared in the repository, so a new user must "
-      "download them, although the manifest shows whether they hold the same files. Finally, the project "
-      "estimates yields after the season from survey data; it is not yet an early forecasting system."),
+      "download them, although the manifest shows whether they hold the same files. The project estimates "
+      "yields from survey data; the dashboard's predictor estimates a coming season only by assuming the "
+      "district's latest practices and its usual weather, and by extending the trend of the training years, "
+      "so it is not yet an early forecasting system. The dashboard itself is a prototype that has not yet "
+      "been used by farmers or officers."),
 
     H2("Recommendation for Future Work"),
+    P("Some of this work is planned for the remaining months of my studies, before graduation in August "
+      "2027; the rest is recommended for anyone who continues the project."),
     B([
+        "**Evaluate the dashboard with its users (planned, spring 2027).** Ask a small group of farmers, a "
+        "cooperative and district agronomists to use the farmer portal and the predictor, and ask officers to "
+        "use the government portal, then measure whether they understand the estimates and their uncertainty, "
+        "and improve the pages accordingly.",
+        "**Review the translations (planned, spring 2027).** Have the Kinyarwanda and French text checked by "
+        "agricultural extension staff, and translate the government analysis pages.",
         "**Add more SAS variables.** The workbooks already contain improved seed use, pesticide use, pure versus "
         "mixed cropping and area under erosion control. Because table locations are recorded in one place, "
         "these can be added with little effort.",
@@ -409,8 +513,8 @@ CH6 = [
         "that district averages miss.",
         "**Move towards early forecasting.** Using only data available before harvest would turn the pipeline "
         "into a forecasting tool for food-security planning.",
-        "**Build a dashboard on the validated dataset.** Views for policy makers, district officers, data teams "
-        "and researchers could present yields, data quality and model results with their uncertainty.",
+        "**Host the dashboard.** Deploying the dashboard on a server, with district boundaries that may be "
+        "redistributed, would let users reach it without installing anything.",
         "**Verify the climate extraction.** Rerunning the Earth Engine export and comparing it with the archived "
         "files would verify the whole chain from gridded data to results.",
         "**Work with NISR.** Ask whether the yield measurement changed in SAS 2024 and whether the 2023 and 2025 "
