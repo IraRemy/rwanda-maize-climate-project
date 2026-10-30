@@ -49,7 +49,7 @@ def render():
                 part = trend[trend["season"] == season]
                 fig.add_scatter(x=part["year"], y=part[practice], mode="lines+markers", name=f"Season {season}",
                                 line=dict(color=charts.SEASON_COLORS[season], width=3))
-            fig.update_layout(title=f"National average over time ({LABELS[practice]})")
+            fig.update_layout(title="National average over time (%)")
             fig.update_yaxes(title="%", rangemode="tozero")
             fig.update_xaxes(dtick=1)
             charts.show(charts.style(fig, height=380))

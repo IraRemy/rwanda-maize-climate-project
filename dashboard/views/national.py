@@ -32,9 +32,9 @@ def render():
     row = st.columns(5)
     tiles = [
         ("Average maize yield", f"{fmt(k['avg_yield'])} kg/ha", scope),
-        ("Maize production", f"{fmt(k['production_t'] / 1e3)} thousand t",
+        ("Maize production (tonnes)", short(k["production_t"]),
          f"sum of {k['seasons']} seasons (yield x area)"),
-        ("Harvested area", f"{fmt(k['area_ha'] / 1e3)} thousand ha", f"sum of {k['seasons']} seasons"),
+        ("Harvested area (hectares)", short(k["area_ha"]), f"sum of {k['seasons']} seasons"),
         ("Highest-yielding district", k["best"][0], f"{fmt(k['best'][1])} kg/ha on average"),
         ("Lowest-yielding district", k["worst"][0], f"{fmt(k['worst'][1])} kg/ha on average"),
     ]
@@ -90,6 +90,13 @@ def render():
             evidence(item["evidence"])
 
 
+def short(value):
+    """3965299 -> '3.97 million', 812400 -> '812 thousand'."""
+    if value >= 1e6:
+        return f"{value / 1e6:,.2f} million"
+    return f"{value / 1e3:,.0f} thousand"
+
+
 def insight_text(item):
     key = item["key"]
     if key == "largest_increase":
@@ -126,9 +133,10 @@ def district_card(df, name):
     fig.update_xaxes(dtick=1)
     charts.show(charts.style(fig, height=280))
     a, b, c = st.columns(3)
-    a.metric("Average", f"{fmt(part[TARGET].mean())} kg/ha")
-    b.metric("Season A", f"{fmt(part[part.season == 'A'][TARGET].mean())}")
-    c.metric("Season B", f"{fmt(part[part.season == 'B'][TARGET].mean())}")
+    for col, label, rows in [(a, "Average", part), (b, "Season A", part[part.season == "A"]),
+                             (c, "Season B", part[part.season == "B"])]:
+        with col:
+            charts.kpi(label, fmt(rows[TARGET].mean()), "kg/ha")
     if st.button(f"Open {name} in District Intelligence", width="stretch"):
         st.session_state["district_choice"] = name
         go_to("district")
