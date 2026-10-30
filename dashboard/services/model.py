@@ -13,6 +13,7 @@ import streamlit as st
 
 from dashboard.config import MODEL_FILE
 from dashboard.services import data
+from dashboard.utils.seasons import season_on
 from src.features.build_features import FEATURES
 from src.models import final_model
 
@@ -99,6 +100,19 @@ def first_year():
     return int((rows["year"] - rows["year_trend"]).iloc[0])
 
 
+def target_seasons():
+    """Seasons that can be estimated: from the one after the latest survey up to the one in
+    the field today (Season C months point to the next Season A). Returns (choices, default)."""
+    latest = latest_year()
+    season, year, _ = season_on()
+    if season == "C":
+        season, year = "A", year + 1
+    year = max(year, latest + 1)
+    choices = [(s, y) for y in range(latest + 1, year + 1) for s in ["A", "B"]]
+    default = (season, year) if (season, year) in choices else choices[0]
+    return choices, default
+
+
 def outlook(district, season, kind):
     """Weather inputs for a dry, normal or wet season, from the district's own 2018-2025 seasons."""
     past = history(district, season)
@@ -120,8 +134,9 @@ def defaults(district, season, year):
 
 def validate(season, inputs):
     """(errors, warnings). Errors: missing or impossible values, the estimate is refused.
-    Warnings: values outside the range of the 2019-2025 data the model was trained and
-    tested on, so the estimate is an extrapolation."""
+    Warnings (feature, 'outside' or 'far', lowest seen, highest seen, value): values outside
+    the range of the 2019-2025 data the model was trained and tested on, so the estimate is
+    an extrapolation ('far' = more than a quarter of the range beyond it)."""
     errors, warnings = [], []
     limits = dict(HARD_LIMITS, rainy_days=(0, SEASON_DAYS[season]),
                   max_dry_spell_days=(0, SEASON_DAYS[season]),
@@ -139,7 +154,7 @@ def validate(season, inputs):
         if not seen_low <= value <= seen_high:
             span = seen_high - seen_low or 1
             far = value < seen_low - 0.25 * span or value > seen_high + 0.25 * span
-            warnings.append((feature, "far" if far else "outside", seen_low, seen_high))
+            warnings.append((feature, "far" if far else "outside", seen_low, seen_high, value))
     return errors, warnings
 
 
