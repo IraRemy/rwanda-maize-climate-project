@@ -23,10 +23,10 @@ import streamlit as st
 # Streamlit puts dashboard/ on the path; the project root is needed for `import dashboard`.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from dashboard import auth, data                                           # noqa: E402
-from dashboard.charts import CSS                                           # noqa: E402
-from dashboard.i18n import LANGUAGES, month_year, t                        # noqa: E402
-from dashboard.seasons import season_on                                    # noqa: E402
+from dashboard.services import auth, data                                           # noqa: E402
+from dashboard.components.charts import CSS                                           # noqa: E402
+from dashboard.utils.i18n import LANGUAGES, month_year, t                        # noqa: E402
+from dashboard.utils.seasons import season_on                                    # noqa: E402
 from dashboard.views import data_quality, district, national, predict     # noqa: E402
 
 st.set_page_config(page_title="Maize Yield Rwanda", page_icon="🌽", layout="wide")

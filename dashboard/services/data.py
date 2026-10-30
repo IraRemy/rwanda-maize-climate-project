@@ -7,7 +7,6 @@ refreshes the dashboard.
 """
 
 from datetime import datetime
-from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -17,9 +16,7 @@ import streamlit as st
 # 1. SETTINGS
 # =============================================================================
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATASET_DIR = PROJECT_ROOT / "outputs" / "dataset"
-TABLE_DIR = PROJECT_ROOT / "outputs" / "tables"
+from dashboard.config import DATASET_DIR, TABLE_DIR
 
 INTEGRATED_FILE = DATASET_DIR / "rwanda_maize_integrated_2018_2025.csv"
 MODEL_READY_FILE = DATASET_DIR / "rwanda_maize_model_ready.csv"

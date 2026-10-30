@@ -7,10 +7,11 @@ National overview (policy makers: MINAGRI, NISR management).
 import plotly.graph_objects as go
 import streamlit as st
 
-from dashboard import charts, data, geo
-from dashboard.charts import GREEN, GREY, GOLD, SEASON_COLORS, YIELD_SCALE
-from dashboard.i18n import province_name, t, variable_name
-from dashboard.views.common import change_note, fmt, open_district, season_picker, year_picker
+from dashboard.components import charts
+from dashboard.services import data, geo
+from dashboard.components.charts import GREEN, GREY, GOLD, SEASON_COLORS, YIELD_SCALE
+from dashboard.utils.i18n import province_name, t, variable_name
+from dashboard.components.controls import change_note, fmt, open_district, season_picker, year_picker
 
 TARGET = "maize_yield_kg_ha"
 JUMP = 15        # a national change of 15% or more between two years is flagged

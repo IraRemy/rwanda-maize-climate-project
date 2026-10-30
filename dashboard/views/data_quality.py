@@ -7,9 +7,10 @@ Data quality and provenance (NISR data team).
 import plotly.graph_objects as go
 import streamlit as st
 
-from dashboard import charts, data
-from dashboard.charts import GREEN, GREEN_LIGHT, GREY, GREY_LIGHT
-from dashboard.i18n import t, variable_name
+from dashboard.components import charts
+from dashboard.services import data
+from dashboard.components.charts import GREEN, GREEN_LIGHT, GREY, GREY_LIGHT
+from dashboard.utils.i18n import t, variable_name
 
 # Survey variables used by the models; the others are kept for comparison only.
 USED = {"maize_yield_kg_ha", "maize_harvested_area_ha", "organic_fertilizer_pct_plots",

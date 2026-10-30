@@ -14,12 +14,12 @@ from pathlib import Path
 
 import pytest
 
-from dashboard import auth, data, geo, model
-from dashboard.i18n import LANGUAGES, STRINGS
-from dashboard.seasons import season_on
+from dashboard.services import auth, data, geo, model
+from dashboard.utils.i18n import LANGUAGES, STRINGS
+from dashboard.utils.seasons import season_on
 
 DASHBOARD = Path(__file__).resolve().parents[1] / "dashboard"
-PAGES = [("auth", None), ("views.national", "official"), ("views.district", "official"),
+PAGES = [("services.auth", None), ("views.national", "official"), ("views.district", "official"),
          ("views.data_quality", "official"), ("views.predict", "citizen"),
          ("views.predict", "official")]
 
@@ -105,7 +105,7 @@ def render_page(view, lang, role):
     import streamlit as st
     st.session_state.update(lang=lang, role=role, district_choice="Nyagatare", pages={})
     module = importlib.import_module("dashboard." + view)
-    if view == "auth":
+    if view == "services.auth":
         module.login_page()
     elif view == "views.predict":
         getattr(module, "render_" + role)()

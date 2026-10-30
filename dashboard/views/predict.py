@@ -13,11 +13,12 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from dashboard import charts, data, geo, model
-from dashboard.charts import GREEN, GREY_LIGHT, SEASON_COLORS, YIELD_SCALE
-from dashboard.i18n import province_name, t, variable_name
-from dashboard.seasons import season_on
-from dashboard.views.common import fmt
+from dashboard.components import charts
+from dashboard.services import data, geo, model
+from dashboard.components.charts import GREEN, GREY_LIGHT, SEASON_COLORS, YIELD_SCALE
+from dashboard.utils.i18n import province_name, t, variable_name
+from dashboard.utils.seasons import season_on
+from dashboard.components.controls import fmt
 
 BAG_KG = 100                                       # a standard sack of maize grain
 UNITS_HA = {"m2": 0.0001, "are": 0.01, "ha": 1.0}

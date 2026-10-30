@@ -8,7 +8,7 @@ Two kinds of users, each with their own pages:
 
 Official accounts are kept in .streamlit/secrets.toml (never in git) as salted PBKDF2
 hashes, so the file does not contain any password. Add an account from the project root:
-    python -m dashboard.auth add USERNAME "Full name" "Institution"
+    python -m dashboard.services.auth add USERNAME "Full name" "Institution"
 (the password is asked for, or read from the DASHBOARD_PASSWORD environment variable).
 """
 
@@ -20,9 +20,8 @@ import os
 import sys
 import time
 import tomllib
-from pathlib import Path
 
-SECRETS_FILE = Path(__file__).resolve().parents[1] / ".streamlit" / "secrets.toml"
+from dashboard.config import SECRETS_FILE
 ITERATIONS = 310_000               # PBKDF2-SHA256 work factor (OWASP recommendation)
 MAX_TRIES = 5                      # failed sign-ins before a pause
 PAUSE_SECONDS = 30
@@ -94,7 +93,7 @@ def sign_out():
 def login_page():
     import streamlit as st
 
-    from dashboard.i18n import LANGUAGES, t
+    from dashboard.utils.i18n import LANGUAGES, t
 
     top = st.columns([3, 2])
     with top[1]:

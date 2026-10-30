@@ -310,9 +310,9 @@ STRINGS = {
                       "n'ubuziranenge bw'amakuru.",
                       "Personnel du MINAGRI, RAB, NISR et des districts : vues nationale et par district, "
                       "scénarios et qualité des données."),
-    "no_accounts": ("No official account exists yet. Create one with: python -m dashboard.auth add USERNAME \"Name\"",
-                    "Nta konti y'umukozi irabaho. Yikore ukoresheje: python -m dashboard.auth add USERNAME \"Izina\"",
-                    "Aucun compte agent. Créez-en un : python -m dashboard.auth add USERNAME \"Nom\""),
+    "no_accounts": ("No official account exists yet. Create one with: python -m dashboard.services.auth add USERNAME \"Name\"",
+                    "Nta konti y'umukozi irabaho. Yikore ukoresheje: python -m dashboard.services.auth add USERNAME \"Izina\"",
+                    "Aucun compte agent. Créez-en un : python -m dashboard.services.auth add USERNAME \"Nom\""),
     "username": ("Username", "Izina ukoresha", "Identifiant"),
     "password": ("Password", "Ijambo ry'ibanga", "Mot de passe"),
     "sign_in": ("Sign in", "Injira", "Se connecter"),

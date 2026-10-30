@@ -128,7 +128,7 @@ If you deliberately add or replace raw data, record the new files with
 ## Dashboard
 
 ```
-python -m dashboard.auth add USERNAME "Full name" "Institution"   # once, for each official
+python -m dashboard.services.auth add USERNAME "Full name" "Institution"   # once, for each official
 streamlit run dashboard/app.py
 ```
 

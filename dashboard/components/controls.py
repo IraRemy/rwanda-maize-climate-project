@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from dashboard.i18n import t
+from dashboard.utils.i18n import t
 
 
 def fmt(value, digits=0):

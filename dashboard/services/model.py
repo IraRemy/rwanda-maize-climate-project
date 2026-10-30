@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from dashboard import data
+from dashboard.services import data
 from src.features.build_features import FEATURES
 from src.models import final_model
 

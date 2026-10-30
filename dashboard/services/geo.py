@@ -10,9 +10,8 @@ import json
 
 import streamlit as st
 
-from dashboard.data import PROJECT_ROOT
+from dashboard.config import BOUNDARY_FILE
 
-BOUNDARY_FILE = PROJECT_ROOT / "data" / "raw" / "boundaries" / "gadm41_RWA_2.json"
 
 # (latitude, longitude) of each district polygon, computed once from the GADM file.
 CENTROIDS = {

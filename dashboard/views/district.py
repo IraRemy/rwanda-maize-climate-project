@@ -16,10 +16,11 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from dashboard import charts, data, geo, model
-from dashboard.charts import GREY_LIGHT, RED_TEXT, SEASON_COLORS, SEASON_LIGHT
-from dashboard.i18n import province_name, t
-from dashboard.views.common import change_note, fmt, season_picker, year_picker
+from dashboard.components import charts
+from dashboard.services import data, geo, model
+from dashboard.components.charts import GREY_LIGHT, RED_TEXT, SEASON_COLORS, SEASON_LIGHT
+from dashboard.utils.i18n import province_name, t
+from dashboard.components.controls import change_note, fmt, season_picker, year_picker
 from dashboard.views.predict import season_choices
 
 TARGET = "maize_yield_kg_ha"
