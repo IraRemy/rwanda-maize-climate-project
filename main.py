@@ -19,7 +19,7 @@ Stages, in order:
     features    clean the master table and build features      (src/features/build_features.py)
     validate    check the integrated data before modelling     (src/data/validate_dataset.py)
     models      train and test the prediction models (~15 min) (src/models/train_models.py)
-    final       train the model the dashboard uses, all years  (src/models/final_model.py)
+    final       save the evaluated model for the dashboard     (src/models/final_model.py)
     rolling     check the result on test years 2020-2025       (src/models/rolling_check.py)
     compare     bootstrap test of model differences            (src/models/compare_models.py)
     holdout     grouped test on unseen districts               (src/models/district_holdout.py)
