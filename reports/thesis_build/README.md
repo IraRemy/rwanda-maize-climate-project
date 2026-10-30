@@ -5,7 +5,7 @@ Builds the thesis draft from the department template (Kyungdong University Globa
 
 ```
 python reports/thesis_build/make_diagrams.py    # 4 diagrams -> figures/
-python reports/thesis_build/build_thesis.py     # -> reports/final/Thesis_Draft_v1.docx
+python reports/thesis_build/build_thesis.py     # -> reports/final/Thesis_Draft_v2.docx
 ```
 
 | File | Content |
@@ -21,7 +21,8 @@ Notes
 - Chapter, section, figure and table numbers, the table of contents and the lists of figures and
   tables are Word fields. Word updates them when the file is opened (accept the prompt), or
   right-click a list and choose Update Field > Update entire table.
-- Placeholders highlighted in yellow must be filled in: your name, student ID, supervisor's name.
-- Rebuilding overwrites `reports/final/Thesis_Draft_v1.docx`. Once you start editing the draft in
+- Placeholders highlighted in yellow must be filled in: your name, student ID, supervisor's name and
+  the submission date (the template's sample date is replaced).
+- Rebuilding overwrites `reports/final/Thesis_Draft_v2.docx`. Once you start editing the draft in
   Word, save your edited version under a new name.
 - Every number in Chapter 5 comes from `outputs/tables/`. If the results change, rebuild.

@@ -2,7 +2,7 @@
 Build the thesis draft (Word .docx) from the department template and the content modules.
 
     python reports/thesis_build/make_diagrams.py     # draw the four explanatory diagrams
-    python reports/thesis_build/build_thesis.py      # write reports/final/Thesis_Draft_v1.docx
+    python reports/thesis_build/build_thesis.py      # write reports/final/Thesis_Draft_v2.docx
 
 How it works
     1. Copy the department template (.dotx) and turn it into a normal document (.docx).
@@ -37,11 +37,12 @@ from content.ch1_ch2 import CH1, CH2                       # noqa: E402
 from content.ch3_ch4 import CH3, CH4                       # noqa: E402
 from content.ch5_ch6 import CH5, CH6                       # noqa: E402
 from content.front_back import (ABBREVIATIONS, ABSTRACT, ACKNOWLEDGEMENT, APPENDICES,  # noqa: E402
-                                DEDICATION, KEYWORDS, STUDENT_ID, STUDENT_NAME, TITLE)
+                                DEDICATION, KEYWORDS, STUDENT_ID, STUDENT_NAME, SUBMISSION_DATE,
+                                TITLE)
 from content.references import REFERENCES                  # noqa: E402
 
 TEMPLATE = HERE / "template" / "Smart_Computing_Thesis_Template_2026.dotx"
-OUTPUT = ROOT / "reports" / "final" / "Thesis_Draft_v1.docx"
+OUTPUT = ROOT / "reports" / "final" / "Thesis_Draft_v2.docx"
 
 TNR = ('<w:rFonts w:ascii="Times New Roman" w:eastAsia="Times New Roman" '
        'w:hAnsi="Times New Roman" w:cs="Times New Roman"/>')
@@ -418,6 +419,10 @@ def front_matter(elements):
             continue
         if text.startswith("Name: Jonathan Kim"):
             out.append(retext(element, [("Name: ", "plain"), (STUDENT_NAME, "hl")]))
+            continue
+        if text == "December 10, 2026":
+            # the template's sample date (title, approval and declaration pages)
+            out.append(retext(element, [(SUBMISSION_DATE, "hl")]))
             continue
         if text.startswith("Student ID: 1217145"):
             out.append(retext(element, [("Student ID: ", "plain"), (STUDENT_ID, "hl")]))
