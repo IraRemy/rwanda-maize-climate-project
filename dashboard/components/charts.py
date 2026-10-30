@@ -38,14 +38,22 @@ BODY_FONT = "'Nunito Sans', Arial, sans-serif"
 
 
 def style(fig, height=320, legend=True):
-    """Common layout: no chart junk, thin grid, readable on a phone."""
+    """Common layout: no chart junk, thin grid, readable on a phone. The title, the legend
+    and the plot each get their own band at the top, so they never overlap."""
+    titled = bool(fig.layout.title.text)
+    entries = sum(1 for trace in fig.data
+                  if getattr(trace, "showlegend", False) is not False and getattr(trace, "name", None))
+    legend_rows = max(1, -(-entries // 4))          # about 4 entries fit on one row
+    top = (34 if titled else 0) + (8 + 22 * legend_rows if legend else 0) + 8
     fig.update_layout(
-        height=height, margin=dict(l=8, r=8, t=36 if fig.layout.title.text else 8, b=8),
+        height=height, margin=dict(l=8, r=8, t=top, b=8),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family=BODY_FONT, size=13, color=INK),
-        title=dict(font=dict(family=BODY_FONT, size=15, color=INK), x=0, xanchor="left"),
+        title=dict(font=dict(family=BODY_FONT, size=15, color=INK), x=0, xanchor="left",
+                   xref="paper", y=1, yref="container", yanchor="top", pad=dict(t=6)),
         showlegend=legend, bargap=0.25,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title=None),
+        legend=dict(orientation="h", yanchor="bottom", y=1.01, x=0, title=None,
+                    font=dict(size=12)),
         hoverlabel=dict(bgcolor="white", font_size=13, font_family=BODY_FONT),
     )
     fig.update_xaxes(showgrid=False, linecolor=GRID, tickfont=dict(color=INK_SOFT))
@@ -144,19 +152,20 @@ def card(title, body, icon=""):
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap');
-html, body, [class*="st-"], .stMarkdown, p, li, label, input, button, textarea {{
-  font-family: {BODY_FONT};
-}}
-h1, h2, h3, .brand, .kpi-value, .big-number, .hero-title {{
+/* Body text uses the theme font (config.toml). Only headings get Fraunces; icons keep
+   their own font, otherwise their names show as text over the labels. */
+h1, h2, h3, .brand, .hero-title {{
   font-family: {HEADING_FONT} !important; color: {INK}; letter-spacing: -0.01em;
 }}
 h1 {{font-weight: 700 !important;}}
 .block-container {{padding-top: 1.4rem; max-width: 1320px;}}
-.kpi {{background:#fff; border:1px solid {GRID}; border-radius:14px; padding:14px 16px;
-      height:100%; margin-bottom:10px; box-shadow:0 1px 3px rgba(30,77,43,0.06);}}
-.kpi-label {{color:{INK_SOFT}; font-size:0.84rem;}}
-.kpi-value {{font-size:1.6rem; font-weight:700; line-height:1.25; margin:2px 0; color:{INK};}}
-.kpi-note {{color:{INK_SOFT}; font-size:0.84rem;}}
+.kpi {{background:#fff; border:1px solid {GRID}; border-radius:14px; padding:12px 14px;
+      height:100%; margin-bottom:10px; box-shadow:0 1px 3px rgba(30,77,43,0.06); min-width:0;}}
+.kpi-label {{color:{INK_SOFT}; font-size:0.82rem; line-height:1.3;}}
+.kpi-value {{font-family:{BODY_FONT}; font-size:clamp(1.05rem, 1.55vw, 1.5rem); font-weight:800;
+            line-height:1.2; margin:3px 0; color:{INK}; overflow-wrap:normal; word-break:keep-all;
+            hyphens:none;}}
+.kpi-note {{color:{INK_SOFT}; font-size:0.82rem; line-height:1.35;}}
 .flag {{background:#fdf3d3; border:1px solid #efd98c; border-radius:10px; padding:9px 13px;
        font-size:0.9rem; margin:6px 0;}}
 .ok {{background:#e9f3e5; border:1px solid #bfd9b3; border-radius:10px; padding:10px 14px; margin:6px 0;}}
@@ -170,7 +179,7 @@ h1 {{font-weight: 700 !important;}}
        padding:2px 10px; margin:2px 4px 2px 0; font-size:0.85rem;}}
 .pill {{display:inline-block; border-radius:999px; padding:2px 10px; font-size:0.8rem; font-weight:700; color:#fff;}}
 .muted {{color:{INK_SOFT}; font-size:0.88rem;}}
-.big-number {{font-size:2.8rem; font-weight:700; line-height:1.1; color:{GREEN};}}
+.big-number {{font-family:{BODY_FONT}; font-size:2.6rem; font-weight:800; line-height:1.15; color:{GREEN};}}
 .season-now {{background:{GREEN}; color:#eef3ea; border-radius:12px; padding:10px 12px; font-size:0.85rem;}}
 .season-now b {{color:#fff;}}
 .brand {{font-size:1.15rem; font-weight:700; color:{GREEN}; line-height:1.15;}}
@@ -189,7 +198,7 @@ h1 {{font-weight: 700 !important;}}
 div.stButton > button[kind="primary"], div.stFormSubmitButton > button[kind="primary"] {{
   font-weight:700; padding:0.6rem 1.1rem; border-radius:10px;}}
 @media (max-width: 640px) {{
-  .kpi-value {{font-size:1.35rem;}}
+  .kpi-value {{font-size:1.3rem;}}
   .big-number {{font-size:2.2rem;}}
   .hero {{padding:22px 18px 18px;}}
   .hero-title {{font-size:1.7rem;}}
