@@ -247,10 +247,16 @@ def climate_report(df, years=None, seasons=None):
     a1.legend(frameon=False, fontsize=7)
     r.chart(fig)
     r.heading("Correlation with yield, within districts", 11)
-    r.table(corr.round(3), widths=[70, 36, 36, 36], max_rows=12)
-    top = corr.iloc[0]
-    r.closing([f"The strongest within-district association is {top['variable']} "
-               f"(r = {top['r']:+.2f}, p = {top['p_value']:.3f}).",
+    if corr.empty:
+        r.paragraph("Not enough data for within-district correlations with these filters (at least "
+                    "two years are needed).")
+        strongest = "No within-district correlation could be computed for these filters."
+    else:
+        r.table(corr.round(3), widths=[70, 36, 36, 36], max_rows=12)
+        top = corr.iloc[0]
+        strongest = (f"The strongest within-district association is {top['variable']} "
+                     f"(r = {top['r']:+.2f}, p = {top['p_value']:.3f}).")
+    r.closing([strongest,
                "Within-district correlations compare each season with the same district's other "
                "seasons, so differences between districts do not drive them.",
                "Correlation is not causation; weather explained little of the yield changes in the "
@@ -267,6 +273,9 @@ def practices_report(df, years=None, seasons=None):
     fig, axes = plt.subplots(1, 3, figsize=(9.5, 3.0), sharey=True)
     for ax, practice in zip(axes, an.PRACTICES):
         summary, p = an.adoption_groups(data, practice)
+        if summary.empty:
+            ax.set_title(practice.replace("_", " ").replace("pct", "%") + " (too few rows)", fontsize=8)
+            continue
         ax.bar(summary["group"].astype(str), summary["mean_yield"], color=[GREY, "#8bbf7a", GREEN])
         ax.set_title(practice.replace("_", " ").replace("pct", "%"), fontsize=8)
         lines.append(f"{practice}: average yield {summary['mean_yield'].iloc[0]:,.0f} kg/ha in "

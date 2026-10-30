@@ -115,7 +115,9 @@ def within(df, columns):
 
 def correlations(df, variables, mode="pooled"):
     """Pearson correlation of each variable with yield, with p-value and number of rows.
-    mode='within' uses deviations from each district-season average."""
+    mode='within' uses deviations from each district-season average. Returns an empty table
+    when the filters leave too few rows or no variation (e.g. a single year with 'within',
+    where every district-season has one row and all deviations are zero)."""
     data = within(df, variables + [TARGET]) if mode == "within" else df[variables + [TARGET]]
     rows = []
     for v in variables:
@@ -124,7 +126,8 @@ def correlations(df, variables, mode="pooled"):
             continue
         r, p = stats.pearsonr(pair[v], pair[TARGET])
         rows.append({"variable": v, "r": r, "p_value": p, "n": len(pair)})
-    return pd.DataFrame(rows).sort_values("r", key=np.abs, ascending=False).reset_index(drop=True)
+    table = pd.DataFrame(rows, columns=["variable", "r", "p_value", "n"])
+    return table.sort_values("r", key=np.abs, ascending=False).reset_index(drop=True)
 
 
 def correlation_matrix(df, variables, mode="pooled"):
@@ -147,7 +150,11 @@ def low_yield_conditions(df, variables):
 
 def adoption_groups(df, practice, mode="pooled"):
     """Yield of district-seasons with low, middle and high adoption of a practice (thirds of
-    the observed values). mode='within' ranks adoption within each district instead."""
+    the observed values). mode='within' ranks adoption within each district instead.
+    Returns an empty table (and p = NaN) with fewer than 6 rows: too few for three groups."""
+    if len(df) < 6:
+        empty = pd.DataFrame(columns=["group", "n", "practice_min", "practice_max", "mean_yield", "sd_yield"])
+        return empty, np.nan
     if mode == "within":
         key = df.groupby("district")[practice].rank(pct=True)
         value = within(df, [TARGET])[TARGET]

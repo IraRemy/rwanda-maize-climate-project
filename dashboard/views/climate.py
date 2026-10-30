@@ -90,34 +90,7 @@ def render():
         data_download(by_district.round(2), "district_climate")
 
     with relation:
-        mode = st.radio("Compare", ["within", "pooled"], horizontal=True,
-                        format_func=lambda m: {"within": "Within districts (season to season)",
-                                               "pooled": "All district-seasons"}[m])
-        corr = an.correlations(sel, an.CLIMATE, mode)
-        left, right = st.columns([2, 3])
-        with left:
-            st.markdown("**Correlation of each climate variable with yield**")
-            colors = [GREEN if r > 0 else RED_TEXT for r in corr["r"]]
-            charts.show(charts.hbar([variable_name(v) for v in corr["variable"]], list(corr["r"]),
-                                    colors, number_format="+.2f"))
-            significant = corr[corr["p_value"] < 0.05]
-            st.caption(f"{len(significant)} of {len(corr)} correlations have p < 0.05 "
-                       f"(n = {corr['n'].max()} district-seasons). r ranges from -1 to +1; values near 0 "
-                       "mean no linear relationship.")
-        with right:
-            options = list(corr["variable"])
-            x_var = st.selectbox("Climate variable", options, format_func=label)
-            frame = an.within(sel, [x_var, TARGET]) if mode == "within" else sel[[x_var, TARGET]]
-            names = sel["district"] + " " + sel["year"].astype(str) + sel["season"]
-            suffix = " (difference from district average)" if mode == "within" else ""
-            charts.show(charts.scatter_trend(frame[x_var], frame[TARGET], names, label(x_var) + suffix,
-                                             "Yield (kg/ha)" + suffix))
-        st.markdown("**Correlation heatmap**")
-        variables = ["rain_total_mm", "rainy_days", "max_dry_spell_days", "rain_flowering_mm",
-                     "tmax_mean_c", "tmin_mean_c", "tavg_mean_c", "tmax_flowering_c", TARGET]
-        matrix = an.correlation_matrix(sel, variables, mode)
-        charts.show(charts.heatmap(matrix, [variable_name(v) for v in variables]))
-        data_download(corr.round(4), "climate_yield_correlations")
+        relation_tab(sel)
 
     with poor:
         table, n_poor = an.low_yield_conditions(sel, an.CLIMATE)
@@ -148,3 +121,41 @@ def render():
                                                    "share": "share"}).round(2), hide_index=True)
         st.caption("Driest seasons = lowest quarter of the district's own rainfall record for that season.")
         data_download(table.round(4), "poor_season_conditions")
+
+
+def relation_tab(sel):
+    """Climate variables against yield: correlations, scatter plot and heatmap."""
+    mode = st.radio("Compare", ["within", "pooled"], horizontal=True,
+                    format_func=lambda m: {"within": "Within districts (season to season)",
+                                           "pooled": "All district-seasons"}[m])
+    corr = an.correlations(sel, an.CLIMATE, mode)
+    if corr.empty:
+        st.info("Not enough data for correlations with these filters. "
+                + ("Within districts needs at least two years, so each season can be compared "
+                   "with the district's other seasons." if mode == "within" else
+                   "At least 10 district-seasons are needed."))
+        return
+    left, right = st.columns([2, 3])
+    with left:
+        st.markdown("**Correlation of each climate variable with yield**")
+        colors = [GREEN if r > 0 else RED_TEXT for r in corr["r"]]
+        charts.show(charts.hbar([variable_name(v) for v in corr["variable"]], list(corr["r"]),
+                                colors, number_format="+.2f"))
+        significant = corr[corr["p_value"] < 0.05]
+        st.caption(f"{len(significant)} of {len(corr)} correlations have p < 0.05 "
+                   f"(n = {corr['n'].max()} district-seasons). r ranges from -1 to +1; values near 0 "
+                   "mean no linear relationship.")
+    with right:
+        options = list(corr["variable"])
+        x_var = st.selectbox("Climate variable", options, format_func=label)
+        frame = an.within(sel, [x_var, TARGET]) if mode == "within" else sel[[x_var, TARGET]]
+        names = sel["district"] + " " + sel["year"].astype(str) + sel["season"]
+        suffix = " (difference from district average)" if mode == "within" else ""
+        charts.show(charts.scatter_trend(frame[x_var], frame[TARGET], names, label(x_var) + suffix,
+                                         "Yield (kg/ha)" + suffix))
+    st.markdown("**Correlation heatmap**")
+    variables = ["rain_total_mm", "rainy_days", "max_dry_spell_days", "rain_flowering_mm",
+                 "tmax_mean_c", "tmin_mean_c", "tavg_mean_c", "tmax_flowering_c", TARGET]
+    matrix = an.correlation_matrix(sel, variables, mode)
+    charts.show(charts.heatmap(matrix, [variable_name(v) for v in variables]))
+    data_download(corr.round(4), "climate_yield_correlations")

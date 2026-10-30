@@ -64,36 +64,7 @@ def render():
                       f"{practice}_by_district")
 
     with relation:
-        mode = st.radio("Compare", ["pooled", "within"], horizontal=True, key="practice_mode",
-                        format_func=lambda m: {"pooled": "All district-seasons",
-                                               "within": "Within districts"}[m])
-        summary, p = an.adoption_groups(sel, practice, mode)
-        left, right = st.columns([2, 3])
-        with left:
-            fig = go.Figure(go.Bar(
-                x=summary["group"].astype(str), y=summary["mean_yield"],
-                marker_color=[GREY, GREEN_LIGHT, GREEN],
-                text=[fmt(v) for v in summary["mean_yield"]], textposition="outside",
-                customdata=summary[["n", "practice_min", "practice_max"]].values,
-                hovertemplate="%{x} adoption (%{customdata[1]:.0f}-%{customdata[2]:.0f}%): "
-                              "%{y:,.0f} kg/ha, n = %{customdata[0]}<extra></extra>"))
-            y_title = "Yield difference from district average (kg/ha)" if mode == "within" else "Average yield (kg/ha)"
-            fig.update_yaxes(title=y_title)
-            fig.update_xaxes(title="Adoption group (thirds)")
-            charts.show(charts.style(fig, height=340, legend=False))
-            gap = summary["mean_yield"].iloc[-1] - summary["mean_yield"].iloc[0]
-            verdict = "a difference unlikely to be chance" if p < 0.05 else "a difference that could be chance"
-            st.markdown(f"High-adoption district-seasons averaged **{gap:+,.0f} kg/ha** compared with "
-                        f"low-adoption ones: {verdict} (Mann-Whitney p = {p:.3f}).")
-            st.dataframe(summary.round(1), hide_index=True, width="stretch")
-        with right:
-            names = sel["district"] + " " + sel["year"].astype(str) + sel["season"]
-            frame = an.within(sel, [practice, TARGET]) if mode == "within" else sel[[practice, TARGET]]
-            suffix = " (difference from district average)" if mode == "within" else ""
-            charts.show(charts.scatter_trend(frame[practice], frame[TARGET], names,
-                                             LABELS[practice] + suffix, "Yield (kg/ha)" + suffix))
-        st.caption("Thirds: the district-seasons are split into three equal groups by adoption. "
-                   "Within districts: each district's seasons are ranked against its own other seasons.")
+        relation_tab(sel, practice)
 
     with panel:
         coefs = data.read_table("panel_coefficients.csv")
@@ -125,3 +96,41 @@ def render():
         st.caption("Green: the 95% interval excludes zero. Clear associations: "
                    + (", ".join(clear) if clear else "none") + ". These are associations; other things "
                    "that come with a practice (seed, advice, market access) may play a part.")
+
+
+def relation_tab(sel, practice):
+    """Yield in district-seasons with low, middle and high adoption of the practice."""
+    mode = st.radio("Compare", ["pooled", "within"], horizontal=True, key="practice_mode",
+                    format_func=lambda m: {"pooled": "All district-seasons",
+                                           "within": "Within districts"}[m])
+    summary, p = an.adoption_groups(sel, practice, mode)
+    if summary.empty:
+        st.info("Too few district-seasons for these filters to compare adoption groups (at least 6 "
+                "are needed). Widen the period, seasons or districts.")
+        return
+    left, right = st.columns([2, 3])
+    with left:
+        fig = go.Figure(go.Bar(
+            x=summary["group"].astype(str), y=summary["mean_yield"],
+            marker_color=[GREY, GREEN_LIGHT, GREEN],
+            text=[fmt(v) for v in summary["mean_yield"]], textposition="outside",
+            customdata=summary[["n", "practice_min", "practice_max"]].values,
+            hovertemplate="%{x} adoption (%{customdata[1]:.0f}-%{customdata[2]:.0f}%): "
+                          "%{y:,.0f} kg/ha, n = %{customdata[0]}<extra></extra>"))
+        y_title = "Yield difference from district average (kg/ha)" if mode == "within" else "Average yield (kg/ha)"
+        fig.update_yaxes(title=y_title)
+        fig.update_xaxes(title="Adoption group (thirds)")
+        charts.show(charts.style(fig, height=340, legend=False))
+        gap = summary["mean_yield"].iloc[-1] - summary["mean_yield"].iloc[0]
+        verdict = "a difference unlikely to be chance" if p < 0.05 else "a difference that could be chance"
+        st.markdown(f"High-adoption district-seasons averaged **{gap:+,.0f} kg/ha** compared with "
+                    f"low-adoption ones: {verdict} (Mann-Whitney p = {p:.3f}).")
+        st.dataframe(summary.round(1), hide_index=True, width="stretch")
+    with right:
+        names = sel["district"] + " " + sel["year"].astype(str) + sel["season"]
+        frame = an.within(sel, [practice, TARGET]) if mode == "within" else sel[[practice, TARGET]]
+        suffix = " (difference from district average)" if mode == "within" else ""
+        charts.show(charts.scatter_trend(frame[practice], frame[TARGET], names,
+                                         LABELS[practice] + suffix, "Yield (kg/ha)" + suffix))
+    st.caption("Thirds: the district-seasons are split into three equal groups by adoption. "
+               "Within districts: each district's seasons are ranked against its own other seasons.")
