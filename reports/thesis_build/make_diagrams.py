@@ -1,8 +1,9 @@
 """
-Draw the four explanatory diagrams used in the thesis (not data charts):
+Draw the five explanatory diagrams used in the thesis (not data charts):
     figures/pipeline_architecture.png   Chapter 4, system architecture
     figures/methodology.png             Chapter 3, CRISP-DM-based methodology
     figures/data_model.png              Chapter 4, data design (tables and keys)
+    figures/dashboard_architecture.png  Chapter 4, layers and portals of the dashboard
     figures/gantt.png                   Appendix B, project timeline
 
 Colours match src/visualization/make_charts.py so the thesis looks consistent.
@@ -221,11 +222,65 @@ def data_model():
 
 
 # -----------------------------------------------------------------------------
-# 4. Gantt chart
+# 4. Dashboard architecture
+# -----------------------------------------------------------------------------
+def dashboard_architecture():
+    fig, ax = plt.subplots(figsize=(11, 7.2))
+    ax.set_xlim(0, 11)
+    ax.set_ylim(0, 7.4)
+    ax.axis("off")
+    for y, label in [(6.35, "FILES"), (4.6, "SERVICES"), (2.3, "PAGES"), (0.35, "USERS")]:
+        ax.text(0.05, y, label, rotation=90, ha="left", va="center", fontsize=8.5,
+                color=GREY, fontweight="bold")
+
+    # files written by the pipeline
+    box(ax, 0.5, 5.75, 3.2, 1.2, "outputs/dataset/", ["integrated dataset, dictionary,", "checks and logs"],
+        GREY_LIGHT, GREY, 10)
+    box(ax, 3.95, 5.75, 3.2, 1.2, "outputs/tables/", ["model results, panel", "regression, test predictions"],
+        GREY_LIGHT, GREY, 10)
+    box(ax, 7.4, 5.75, 3.4, 1.2, "outputs/models/", ["evaluated Ridge model,", "checked against Stage 5"],
+        ORANGE_LIGHT, ORANGE, 10)
+
+    # services
+    services = [("data", ["cached loading"]), ("model", ["checks, estimate,", "error range, why"]),
+                ("analytics", ["indicators, risk,", "insights"]), ("reports", ["PDF, CSV, Excel"]),
+                ("auth", ["PBKDF2 sign-in"])]
+    width = 10.3 / len(services) - 0.15
+    for i, (name, detail) in enumerate(services):
+        box(ax, 0.5 + i * (width + 0.15), 4.0, width, 1.2, name, detail, title_size=10)
+
+    # portals
+    box(ax, 0.5, 1.15, 3.3, 2.3, "Farmers & Citizens (open)",
+        ["Farmer home", "Maize Yield Predictor", "My district", "Insights & guidance"],
+        "#fdf3d3", "#d4a017", 10)
+    box(ax, 4.05, 1.15, 4.1, 2.3, "Government & Officers (sign-in)",
+        ["National Overview, Yield Analysis", "Climate, Farming Practices", "Risk & Decision Support",
+         "District Intelligence, Simulator", "Full predictor, Reports"], BLUE_LIGHT, BLUE, 10)
+    box(ax, 8.4, 1.15, 2.4, 2.3, "Administration", ["Data Explorer", "Data Quality &", "Model Monitoring"],
+        BLUE_LIGHT, BLUE, 10)
+    ax.text(5.65, 0.78, "Home (two entry points) and About the Project are shared; "
+                        "text in Kinyarwanda, English and French", ha="center", fontsize=9, color=INK_SOFT)
+
+    # users
+    ax.text(2.15, 0.3, "farmers and cooperatives (phone)", ha="center", fontsize=9.5, color=INK)
+    ax.text(7.4, 0.3, "MINAGRI, RAB, NISR and district staff (laptop)", ha="center", fontsize=9.5, color=INK)
+
+    for x in (2.1, 5.55, 9.1):
+        arrow(ax, (x, 5.75), (x, 5.2))
+    for x in (2.15, 6.1, 9.6):
+        arrow(ax, (x, 4.0), (x, 3.45))
+    ax.text(5.65, 7.35, "streamlit run dashboard/app.py   (reads files only; rerunning the pipeline refreshes it)",
+            ha="center", va="top", fontsize=10.5, fontweight="bold", color=BLUE)
+    save(fig, "dashboard_architecture.png")
+
+
+# -----------------------------------------------------------------------------
+# 5. Gantt chart
 # -----------------------------------------------------------------------------
 def gantt():
     import datetime as dt
     import matplotlib.dates as mdates
+    today = dt.date(2026, 10, 30)           # work after this date is planned, drawn hatched
     tasks = [
         ("Proposal and title approval", "2026-03-02", "2026-03-27"),
         ("Literature review", "2026-03-16", "2026-05-08"),
@@ -236,26 +291,42 @@ def gantt():
         ("Panel regression and robustness", "2026-08-24", "2026-09-18"),
         ("Pipeline runner, tests, reproducibility", "2026-09-07", "2026-10-09"),
         ("Validation stage, unseen-district test", "2026-10-05", "2026-10-16"),
-        ("Thesis writing", "2026-09-21", "2026-11-27"),
-        ("Revision and submission", "2026-11-23", "2026-12-10"),
+        ("Dashboard wireframes", "2026-10-12", "2026-10-16"),
+        ("Dashboard development and testing", "2026-10-26", "2026-11-20"),
+        ("Feedback from farmers and officers", "2027-01-11", "2027-03-12"),
+        ("Thesis writing", "2026-09-21", "2027-04-16"),
+        ("Supervisor review and revision", "2027-04-05", "2027-05-21"),
+        ("Submission and defence", "2027-05-24", "2027-06-25"),
     ]
-    fig, ax = plt.subplots(figsize=(10, 4.8))
+    fig, ax = plt.subplots(figsize=(10, 5.8))
     for i, (name, start, end) in enumerate(tasks):
         s, e = dt.date.fromisoformat(start), dt.date.fromisoformat(end)
-        color = ORANGE if "thesis" in name.lower() or "submission" in name.lower() else BLUE
-        ax.barh(i, (e - s).days, left=mdates.date2num(s), height=0.55, color=color)
+        writing = any(w in name.lower() for w in ("thesis", "submission", "revision"))
+        color = ORANGE if writing else BLUE
+        if s < today:
+            ax.barh(i, (min(e, today) - s).days, left=mdates.date2num(s), height=0.55, color=color)
+        if e > today:
+            planned = max(s, today)
+            ax.barh(i, (e - planned).days, left=mdates.date2num(planned), height=0.55,
+                    color="white", edgecolor=color, hatch="////", linewidth=1.0)
+    graduation = dt.date(2027, 8, 20)
+    ax.axvline(mdates.date2num(today), color=INK_SOFT, lw=1, ls="--")
+    ax.plot(mdates.date2num(graduation), len(tasks) - 1, marker="*", markersize=14, color=ORANGE)
+    ax.text(mdates.date2num(graduation), len(tasks) - 1.7, "graduation", ha="center", fontsize=8.5,
+            color=INK_SOFT)
     ax.set_yticks(range(len(tasks)), [t[0] for t in tasks], fontsize=9)
     ax.invert_yaxis()
     ax.xaxis_date()
-    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_locator(mdates.MonthLocator(interval=2))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
+    ax.set_xlim(mdates.date2num(dt.date(2026, 2, 15)), mdates.date2num(dt.date(2027, 9, 15)))
     ax.grid(axis="x", color="#e4e3df")
     ax.set_axisbelow(True)
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.tick_params(axis="x", labelsize=8.5, colors=INK_SOFT)
-    ax.set_title("Approximate project timeline (blue: development and analysis, orange: writing)", loc="left",
-                 fontsize=10.5)
+    ax.set_title("Project timeline (blue: development and analysis, orange: writing; hatched: planned "
+                 "after October 2026)", loc="left", fontsize=10.5)
     save(fig, "gantt.png")
 
 
@@ -263,4 +334,5 @@ if __name__ == "__main__":
     pipeline_architecture()
     methodology()
     data_model()
+    dashboard_architecture()
     gantt()
