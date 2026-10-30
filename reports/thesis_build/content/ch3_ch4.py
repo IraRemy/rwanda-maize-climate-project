@@ -10,7 +10,7 @@ CH3 = [
     H2("Introduction"),
     P("This chapter explains how the project was carried out, in enough detail for another student to "
       "repeat it. Section 3.2 presents the overall methodology, an adapted version of the CRISP-DM process. "
-      "Section 3.3 sets out the functional and non-functional requirements of the pipeline. Section 3.4 "
+      "Section 3.3 sets out the requirements of the pipeline and of the dashboard. Section 3.4 "
       "describes the study area, data sources, data-handling rules, variables and experimental design. "
       "Section 3.5 lists the tools used and the reasons for choosing them. Section 3.6 defines how success "
       "is measured, and Section 3.7 discusses ethical considerations."),
@@ -39,16 +39,21 @@ CH3 = [
         "regression was estimated.",
         "**Evaluation.** Models were tested on future years and on unseen districts, compared with a "
         "bootstrap and checked with a rolling evaluation over 2020 to 2025.",
-        "**Deployment.** For a research project, deployment means a one-command run, a documented dataset "
-        "with its data dictionary and logs, and this thesis, so that others can use and extend the work.",
+        "**Deployment.** Deployment has two parts in this project. For researchers, it means a one-command "
+        "run, a documented dataset with its data dictionary and logs, and this thesis. For the people the "
+        "data concern, it means a decision-support dashboard that uses the validated data and the evaluated "
+        "model (Section 4.4).",
     ]),
-    P("The feedback loop was used in practice twice. First, the initial model runs showed that models which "
+    P("The feedback loop was used in practice three times. First, the initial model runs showed that models which "
       "did not know which district a row belonged to performed worse than the simple district average. This "
       "led back to the preparation phase, where district indicator columns were added and three new feature "
       "sets (E, F and G) were defined. Because this change was made after seeing results, it is reported "
       "openly in Chapter 5. Second, a review of the pipeline with the supervisor led to a stricter treatment "
       "of missing values, to plot-based fertilizer measures that are comparable across all years, and to a "
-      "dedicated validation stage before modelling."),
+      "dedicated validation stage before modelling. Third, building the dashboard showed that the modelling "
+      "stage had evaluated the models but never saved them. Rather than train a new model for the "
+      "dashboard, a stage was added that rebuilds the evaluated model exactly and checks it against the "
+      "stored test predictions before saving it."),
 
     H2("Requirements Gathering and Analysis"),
     P("The project has no external client, so the requirements were derived from three sources: the research "
@@ -89,6 +94,24 @@ CH3 = [
           ["NFR8", "Transparency: decisions are documented", "Comments, data dictionary, README, validation report"],
       ],
       widths=[900, 4000, 4450]),
+    P("The requirements of the dashboard came from the wireframes drawn for four user groups (policy makers, "
+      "district officers, data teams and researchers), from the supervisor's request for separate access for "
+      "citizens and government officials, and from the decision-support literature [@rose2016; @few2006]. "
+      "Table 3.3 lists them."),
+    T("Requirements of the decision-support dashboard",
+      ["ID", "Requirement", "How it is met"],
+      [
+          ["DR1", "Separate portals: open for farmers, signed-in for officers", "Pages registered only after sign-in; salted PBKDF2 password hashes"],
+          ["DR2", "Use the evaluated model, never a new one", "Saved model checked against the 120 Stage 5 test predictions"],
+          ["DR3", "Ask for exactly the model's inputs", "13 inputs in training order; district only fills defaults"],
+          ["DR4", "Refuse impossible inputs, flag unusual ones", "Hard limits; warning outside the 2019-2025 range"],
+          ["DR5", "Show uncertainty and reasons with every estimate", "Measured error range; exact input contributions"],
+          ["DR6", "Compute every figure from the data", "Analytics service; no number typed into a page"],
+          ["DR7", "Kinyarwanda, English and French; usable on a phone", "Translation module; one-column layout on narrow screens"],
+          ["DR8", "Reports and downloads", "Six PDF reports; CSV and Excel exports"],
+          ["DR9", "Association never presented as cause", "Caveats on every analysis page and report"],
+      ],
+      widths=[900, 4000, 4450]),
 
     H2("System / Experimental Design"),
 
@@ -100,7 +123,7 @@ CH3 = [
       "30 districts, 8 years (2018 to 2025) and 2 seasons, the integrated dataset has 480 rows."),
 
     H3("Data sources"),
-    P("Table 3.3 lists the data sources, all of which are public. The raw files are not stored in the code "
+    P("Table 3.4 lists the data sources, all of which are public. The raw files are not stored in the code "
       "repository because of their size and licences, but each one is listed with its size and checksum in "
       "the raw data manifest."),
     T("Data sources used by the pipeline",
@@ -141,7 +164,7 @@ CH3 = [
     ]),
 
     H3("Variables"),
-    P("Table 3.4 lists the target and the 13 features used by the models. They were chosen during "
+    P("Table 3.5 lists the target and the 13 features used by the models. They were chosen during "
       "exploratory analysis so that each adds information that the others do not. For example, average "
       "temperature was dropped because it correlated at 0.95 with maximum temperature, and the number of hot "
       "days above 30 °C was dropped because it was zero in 440 of 480 rows. Neither decision used yield. "
@@ -180,7 +203,7 @@ CH3 = [
     P("**Baselines.** Three simple rules provide a fair comparison: the average yield of the season over the "
       "training years, the average yield of the same district and season, and \"same as last year\", which "
       "predicts last year's yield for the same district and season."),
-    P("**Feature sets.** Seven feature sets each answer one question (Table 3.5). Comparing them shows what "
+    P("**Feature sets.** Seven feature sets each answer one question (Table 3.6). Comparing them shows what "
       "last year's yield, district identity, climate and farming practices each contribute. Sets A, E and F "
       "were also trained as two separate models, one per season."),
     T("Feature sets and the question each one answers",
@@ -220,7 +243,7 @@ CH3 = [
       "alternative versions to test robustness."),
 
     H2("Tools and Technologies"),
-    P("Table 3.6 lists the tools used. Python was chosen because it offers mature, free libraries for every "
+    P("Table 3.7 lists the tools used. Python was chosen because it offers mature, free libraries for every "
       "step, from reading Excel files to machine learning and statistics, and because it runs identically on "
       "Windows, macOS and Linux. Exact package versions are pinned in the requirements file."),
     T("Tools and technologies",
@@ -236,14 +259,20 @@ CH3 = [
           ["pytest [@pytest]", "9.1.1", "Automatic tests of functions and datasets"],
           ["Jupyter [@kluyver2016]", "1.1.1", "Exploratory data analysis notebook"],
           ["Google Earth Engine [@gorelick2017]", "earthengine-api", "Averaging climate grids over districts"],
+          ["Streamlit [@streamlit]", "1.66.1", "Dashboard pages, sign-in, widgets and caching, in plain Python"],
+          ["Plotly [@plotly]", "7.1.0", "Interactive dashboard charts and district maps"],
+          ["fpdf2 / joblib", "2.9.0 / -", "PDF reports; saving and loading the evaluated model"],
           ["Git", "-", "Version control of all code and results"],
       ],
       widths=[2900, 1650, 4800]),
-    P("All work was carried out on an ordinary Windows 11 laptop. No graphics card or cloud computing was "
-      "needed, apart from the optional climate extraction on Google Earth Engine."),
+    P("Streamlit was chosen for the dashboard because the whole project is written in Python: the dashboard "
+      "can call the same model pipeline and analysis functions as the thesis results, without a separate web "
+      "server or a second programming language, which matters for a one-person student project. All work "
+      "was carried out on an ordinary Windows 11 laptop. No graphics card or cloud computing was needed, apart "
+      "from the optional climate extraction on Google Earth Engine."),
 
     H2("Evaluation Plan"),
-    P("Success is assessed at two levels: the pipeline and the models."),
+    P("Success is assessed at three levels: the pipeline, the models and the dashboard."),
     P("**Pipeline evaluation.** The pipeline is successful if (1) every raw file matches its recorded "
       "checksum; (2) all 23 validation checks pass, so that the integrated dataset has exactly 480 rows, one "
       "per district, year and season, with no duplicates, no invalid values and no unexpected missing values; "
@@ -260,6 +289,13 @@ CH3 = [
       "percentage error (MAPE) expresses it relative to yield, and R² compares the model with predicting the "
       "mean. A model is considered useful only if its RMSE is lower than that of the best baseline, and a "
       "difference is considered real only if its bootstrap 95 percent interval excludes zero."),
+    P("**Dashboard evaluation.** The dashboard is successful if (1) its saved model reproduces the evaluated "
+      "test predictions; (2) every page opens without error in all three languages, also when the filters "
+      "leave very little data; (3) impossible inputs are refused and unusual ones flagged; (4) the "
+      "explanation of each estimate adds up exactly to the estimate; and (5) government pages cannot be "
+      "opened without signing in. These are checked by automatic tests. Whether the dashboard is useful to "
+      "farmers and officers can only be judged by them; that evaluation is planned for the spring semester "
+      "of 2027 (Chapter 6)."),
 
     H2("Ethical Considerations"),
     P("The project uses only public, aggregated data. The SAS tables report district-level averages and "
@@ -271,6 +307,13 @@ CH3 = [
       "honestly, including those that did not support the initial hypotheses, and the panel regression is "
       "presented as association rather than causation, so that it is not used to justify policy claims it "
       "cannot support."),
+    P("The dashboard raised further points, because people may act on what it shows. Every estimate is shown "
+      "with the model's real error range, and estimates for years beyond the tested ones are flagged. Advice "
+      "for farmers is limited to general good practice, kept apart from the research findings, and gives no "
+      "fertilizer rates, planting dates or seed varieties; farmers are referred to their extension services. "
+      "Nothing a user enters is stored on a server, officer passwords are stored only as salted hashes, and "
+      "the dashboard states that it is an independent student project, not affiliated with MINAGRI, NISR or "
+      "RAB. The GADM boundaries are read locally and not redistributed with the code."),
 ]
 
 
@@ -280,9 +323,10 @@ CH4 = [
     H2("Introduction"),
     P("This chapter describes what was built and how. Section 4.2 presents the architecture of the pipeline. "
       "Section 4.3 describes the data design, that is, the tables the pipeline creates, the keys that link "
-      "them and the delivered dataset, together with the command-line interface. Section 4.4 explains the "
-      "implementation of each stage with short code excerpts and closes with the challenges met during "
-      "development. The pipeline runner is listed in Appendix C."),
+      "them and the delivered dataset, together with the user interfaces: a command line for the pipeline "
+      "and a dashboard for officers and farmers. Section 4.4 explains the implementation of each stage with "
+      "short code excerpts, then the dashboard, and closes with the challenges met during development. The "
+      "pipeline runner is listed in Appendix C and the dashboard pages in Appendix F."),
 
     H2("System Architecture"),
     P("The system is a batch data pipeline organised in three layers (Figure 4.1). The source layer holds the "
@@ -313,9 +357,13 @@ CH4 = [
         "check and the bootstrap, and test on unseen districts.",
         "**Stage 9, panel regression.** Estimates the associations and their robustness.",
         "**Stage 10, figures.** Draws all charts and maps used in this thesis.",
+        "**Saving the evaluated model (part of Stage 5).** Rebuilds the best model of Stage 5 exactly, checks "
+        "it against the stored test predictions and saves it with its metadata for the dashboard.",
     ]),
     P("Stages communicate only through files in the processed-data and output folders. This loose coupling "
-      "means that any stage can be rerun on its own and that every intermediate result can be inspected."),
+      "means that any stage can be rerun on its own and that every intermediate result can be inspected. The "
+      "dashboard is a fourth, presentation layer on top of the pipeline. It only reads the output files, so "
+      "rerunning the pipeline refreshes it (Section 4.4)."),
 
     H2("Database / Data Design"),
     P("The pipeline does not use a database server; it stores each intermediate table as a CSV file. This "
@@ -352,8 +400,10 @@ CH4 = [
       "decimal places, while the processed folder keeps full precision for the models."),
 
     H3("User Interface Design"),
-    P("The pipeline is intended for analysts and researchers, so it has a command-line interface rather than "
-      "a graphical one. The interface was designed to require as few commands as possible:"),
+    P("The project has two interfaces for two kinds of users. The pipeline is intended for analysts and "
+      "researchers, so it has a command-line interface. The dashboard is intended for government and "
+      "agricultural officers and for farmers, so it is a web application opened in a browser."),
+    P("**Command line.** The interface was designed to require as few commands as possible:"),
     CODE("python main.py                    # run every stage, raw data -> figures\n"
          "python main.py --start features   # rerun from a later stage\n"
          "python -m pytest                  # run the automatic tests\n"
@@ -362,6 +412,21 @@ CH4 = [
       "that the user can follow progress. The outputs serve two audiences: CSV tables for further analysis, "
       "and PNG figures sized for a thesis or a slide. A Jupyter notebook provides an interactive view of the "
       "exploratory analysis."),
+    P("**Dashboard.** The dashboard design started from wireframes drawn for four user groups, each with one "
+      "question: policy makers (where are yields rising or falling?), district officers (how is my district "
+      "doing?), data teams (can I trust this table?) and researchers (how good are the estimates?). After "
+      "discussion with the supervisor, the users were regrouped into two portals. The Farmers & Citizens "
+      "portal is open to everyone and uses simple words, large buttons and a one-column layout that works "
+      "on an inexpensive phone. The Government & Officers portal requires an account and contains the "
+      "detailed analysis. A home page explains the platform and offers both entry points, and users can "
+      "move between the portals."),
+    P("Following Few's guidance [@few2006], each page answers one question with a few charts, and every "
+      "colour keeps one meaning on every page: forest green for Season A, maize gold for Season B and grey "
+      "for comparisons, while yield maps run from red (lower) through yellow to green (higher). Headings use "
+      "the Fraunces typeface and text uses Nunito Sans, which cover every letter used in Kinyarwanda, English "
+      "and French. The language can be switched on every page. The farmer pages, the predictor, the "
+      "navigation and the home page are translated into all three languages. The government analysis pages "
+      "are in English in this version."),
 
     H2("Implementation Details"),
 
@@ -535,7 +600,8 @@ CH4 = [
          "    \"verify\": raw_manifest.main,      \"sas\": sas_cleaning.main,\n"
          "    \"climate\": climate_cleaning.main, \"features\": build_features.main,\n"
          "    \"validate\": validate_dataset.main, \"models\": train_models.main,\n"
-         "    \"rolling\": rolling_check.main,    \"compare\": compare_models.main,\n"
+         "    \"final\": final_model.main,        \"rolling\": rolling_check.main,\n"
+         "    \"compare\": compare_models.main,\n"
          "    \"holdout\": district_holdout.main, \"panel\": panel_regression.main,\n"
          "    \"charts\": make_charts.main,\n"
          "}"),
@@ -548,6 +614,78 @@ CH4 = [
       "districts in Kigali are smaller than one ERA5-Land cell, the mean is computed at a fine scale of 1 km, "
       "which makes it an area-weighted average of the cells a district overlaps. A compare option measures "
       "the difference between a new export and the archived files."),
+
+    H3("Saving the evaluated model"),
+    P("Stage 5 trains and tests every model but, like many research scripts, it only saves the result "
+      "tables, not the models. When the dashboard was built, no trained model existed on disk. Training a "
+      "new model for the dashboard would have meant showing users a model whose accuracy had never been "
+      "measured. Instead, a small step rebuilds the best model of Stage 5 (Ridge regression, feature set A, "
+      "one model per season) with the same Stage 5 functions and the same training years, 2018 to 2023. "
+      "Before saving, it checks that the rebuilt model gives the same predictions as Stage 5 for all 120 "
+      "test rows:"),
+    CODE("merged = test_rows.merge(saved[[\"district\", \"year\", \"season\", TEST_COLUMN]],\n"
+         "                         on=[\"district\", \"year\", \"season\"], validate=\"one_to_one\")\n"
+         "gap = (merged[\"predicted\"] - merged[TEST_COLUMN]).abs().max()\n"
+         "assert len(merged) == len(saved) and gap <= TOLERANCE, \\\n"
+         "    f\"Rebuilt model differs from Stage 5 by {gap:.2f} kg/ha; rerun Stage 5 first\""),
+    P("The model is saved with its metadata: the 13 inputs in training order, the training and test years, "
+      "the Stage 5 test metrics, the range of every input in the 2019 to 2025 data, and the model's errors on "
+      "the test rows, from which its error range is taken. A short fingerprint of the coefficients serves as "
+      "the model version. Because the file is small (5 KB), it is kept in the repository, so the dashboard "
+      "works on a new computer without retraining."),
+
+    H3("The decision-support dashboard"),
+    P("The dashboard, named Rwanda Maize Intelligence, is a Streamlit application [@streamlit] of about "
+      "4,900 lines of Python, organised in layers (Figure 4.3). A settings module holds the paths, which can "
+      "be changed with environment variables. Services load the data and the model and do all computation: "
+      "data loading with caching, model inference, analytics, reports and sign-in. Components hold the "
+      "colours, chart builders and shared controls. Each page is one module in the views folder. Pages never "
+      "compute results themselves; they call the services and draw the answer."),
+    F(DIAGRAMS + "dashboard_architecture.png", "Layers and portals of the dashboard. It reads only the files "
+      "written by the pipeline (grey) and the saved evaluated model (orange).", 15.5),
+    P("**The predictor.** The model's 13 inputs are exactly the features of Table 3.5. The district is not "
+      "one of them: it fills every input with the district's latest survey values and its usual weather, and "
+      "it is used for the comparisons. The user changes what they want to test, using plain labels such as "
+      "\"maize fields in the district given mineral fertilizer\". For the weather, the user can choose "
+      "drier, usual or wetter, which takes the district's own 20th, 50th or 80th percentile season, or enter "
+      "every value. When the user presses Estimate, the inputs are checked. Impossible values, such as a "
+      "share above 100 percent or more rainy days than days in the season, are refused. Values outside the "
+      "range seen in 2019 to 2025 are accepted but flagged as extrapolation. The estimate then comes from the "
+      "saved pipeline: imputer, scaler and Ridge, as in training."),
+    P("No confidence percentage is shown, because a Ridge model does not produce one. Instead, the result "
+      "shows the model's real errors on the test seasons: in 8 of every 10 test rows, the actual yield "
+      "differed from the estimate by between the 10th and 90th percentile of those errors. The explanation "
+      "is exact because the model is linear on standardised inputs. With βⱼ the coefficient, xⱼ the input, "
+      "and μⱼ and σⱼ its training mean and standard deviation:"),
+    EQ("ŷ = b + Σⱼ βⱼ (xⱼ − μⱼ) / σⱼ"),
+    P("Here b is the estimate for an average training season, and each term of the sum is the contribution "
+      "of one input. For a linear model these contributions are its SHAP values [@lundberg2017]. A test "
+      "checks that they add up to the estimate. Each prediction is kept in the user's session and can be "
+      "downloaded as CSV, Excel or a PDF report; nothing is stored on a server."),
+    P("**Analysis pages.** The officer pages compute every number from the integrated dataset when they "
+      "open, for the period, seasons and districts the user selects. Relationships between climate or "
+      "practices and yield are shown in two ways, across all district-seasons and within districts, and "
+      "always as associations. The risk page gives each district five flags, each a simple rule on its own "
+      "record (Table 4.2), and a category that counts them: Low (0 or 1 flag), Moderate (2) or High (3 or "
+      "more). The rules are shown on the page, and the categories are presented as indicators for further "
+      "investigation, not as confirmed risks."),
+    T("Rules for the district risk flags",
+      ["Flag", "Rule (on the district's 2018-2025 record)"],
+      [
+          ["Low yield", "Average yield of both seasons in the lowest third of the 30 districts"],
+          ["Declining", "Yield trend below -20 kg/ha per year (average of the Season A and B trends)"],
+          ["Highly variable", "Coefficient of variation of yield in the highest third of the 30 districts"],
+          ["Low yield in dry seasons", "Yield below its own median in more than half of its driest seasons"],
+          ["Little irrigation", "Share of farmers irrigating in the lowest third of the 30 districts"],
+      ],
+      widths=[2600, 6750]),
+    P("**Access, languages and reports.** Officer accounts are created with a command and stored as salted "
+      "PBKDF2 hashes in a settings file that is not part of the repository. After five wrong passwords, "
+      "sign-in pauses for 30 seconds. The government pages are only registered after sign-in, so their links "
+      "do not open for anyone else. All text goes through a small translation module with English, "
+      "Kinyarwanda and French versions; a missing translation falls back to English. Six PDF reports "
+      "(national, district, climate, farming practices, district comparison and prediction) contain the "
+      "filters, key indicators, charts, an interpretation, the data sources, method notes and the date."),
 
     H3("Challenges encountered during development"),
     B([
@@ -575,5 +713,15 @@ CH4 = [
         "reported as a post-hoc decision; the unseen-district test does not use them.",
         "**Long run time.** Tuning 21 model configurations takes about 9 minutes. The runner's start option "
         "allows later stages to be rerun without repeating the model stage.",
+        "**No saved model.** The dashboard needed a trained model, but Stage 5 had saved none. The evaluated "
+        "model was rebuilt with the Stage 5 code and checked against its test predictions instead of training "
+        "a new one (Section 4.4).",
+        "**Problems that tests did not see.** The automatic tests confirmed that every page opened, but "
+        "screenshots taken in a headless browser showed text overlapping: icon names printed over button "
+        "labels, chart titles on top of legends, and numbers broken in the middle. These were fixed and "
+        "checked again on screenshots at laptop and phone width.",
+        "**Filters that leave too little data.** Selecting a single year left nothing to compare within "
+        "districts and crashed two pages. The analysis functions now return an empty result with a message, "
+        "and tests open every analysis page with the narrowest filters.",
     ]),
 ]
