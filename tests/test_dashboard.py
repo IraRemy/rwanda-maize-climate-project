@@ -232,3 +232,36 @@ def test_government_pages_need_sign_in():
     assert {"", "farmers", "predict", "my-district", "insights", "about", "sign-in"} <= public   # "" = home
     official = registered_paths("official")
     assert GOVERNMENT_PATHS <= official and "sign-in" not in official
+
+
+def render_filtered(view, key, years, seasons, districts):
+    import importlib
+    import streamlit as st
+    st.session_state.update(lang="en", role="official", district_choice="Huye", pages={})
+    st.session_state.setdefault(f"{key}_years", years)
+    st.session_state.setdefault(f"{key}_seasons", seasons)
+    st.session_state.setdefault(f"{key}_districts", districts)
+    importlib.import_module("dashboard.views." + view).render()
+
+
+NARROW = [((2025, 2025), ["A", "B"], []),            # one year: no within-district variation
+          ((2018, 2025), ["A"], ["Huye"]),           # one district, one season
+          ((2024, 2024), ["B"], ["Huye"])]           # a single row
+
+
+@pytest.mark.parametrize("years, seasons, districts", NARROW)
+@pytest.mark.parametrize("view, key", [("national", "national"), ("yield_analysis", "yield"),
+                                       ("climate", "climate"), ("practices", "practices"),
+                                       ("risk", "risk"), ("explorer", "explorer")])
+def test_pages_survive_narrow_filters(view, key, years, seasons, districts):
+    """A filter that leaves little data shows a message instead of an error."""
+    needs_outputs()
+    from streamlit.testing.v1 import AppTest
+    app = AppTest.from_function(render_filtered, args=(view, key, years, seasons, districts),
+                                default_timeout=180).run()
+    assert not app.exception, [e.value for e in app.exception]
+
+
+def test_climate_report_with_one_year():
+    needs_outputs()
+    assert reports.climate_report(data.integrated(), (2025, 2025), ["A"])[:4] == b"%PDF"
