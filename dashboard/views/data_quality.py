@@ -1,14 +1,23 @@
 """
-Data quality and provenance (NISR data team).
+Data Quality & Model Monitoring (administration).
 
-"Can I trust this table, and where did each value come from?"
+  Data quality      "Can I trust this table, and where did each value come from?"
+  Coverage          missing values, years, districts and seasons
+  Model             the model in use: version, years, real test metrics, inputs and their ranges
+  Monitoring        how its estimates compared with actual yields, and a check of new actual
+                    yields against this session's predictions. The model never updates itself.
 """
 
+import io
+
+import numpy as np
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 from dashboard.components import charts
-from dashboard.services import data
+from dashboard.components.controls import fmt
+from dashboard.services import data, model
 from dashboard.components.charts import GREEN, GREEN_LIGHT, GREY, GREY_LIGHT
 from dashboard.utils.i18n import t, variable_name
 
@@ -30,9 +39,158 @@ DOWNLOADS = [  # file under outputs/dataset/, description key
 
 
 def render():
+    st.title("Data Quality & Model Monitoring")
+    quality_tab, coverage_tab, model_tab, monitor_tab = st.tabs(
+        ["Data quality", "Coverage and missing values", "Model", "Monitoring"])
+    with quality_tab:
+        quality()
+    with coverage_tab:
+        coverage()
+    with model_tab:
+        model_card()
+    with monitor_tab:
+        monitoring()
+
+
+def coverage():
+    df = data.read_dataset(data.INTEGRATED_FILE.name)
+    cols = st.columns(4)
+    cols[0].metric("Rows", len(df))
+    cols[1].metric("Districts", df["district"].nunique())
+    cols[2].metric("Years", f"{df['year'].min()}-{df['year'].max()}")
+    cols[3].metric("Seasons", ", ".join(sorted(df["season"].unique())))
+    missing = df.isna().sum().rename("missing").to_frame()
+    missing["present"] = len(df) - missing["missing"]
+    missing["share_missing"] = (missing["missing"] / len(df)).round(3)
+    missing = missing.reset_index(names="column")
+    missing.insert(1, "meaning", missing["column"].map(variable_name))
+    st.markdown("**Missing values by column**")
+    st.dataframe(missing, hide_index=True, width="stretch")
+    st.caption("Missing values are never filled in the dataset. Farmer-share columns (% farmers) start in "
+               "2019 and irrigation by plot exists only for 2019; the models use the complete columns.")
+    grid = df.groupby(["year", "season"]).size().unstack()
+    st.markdown("**Districts per year and season**")
+    st.dataframe(grid, width="stretch")
+
+
+def model_card():
+    info = model.info()
+    st.markdown(f"**{info['name']}** · version `{info['version']}` · scikit-learn {info['sklearn_version']} · "
+                f"saved {info['created']}" + (" · rebuilt at start-up" if info["source"] == "rebuilt" else ""))
+    st.caption(f"Trained on {info['n_train']} district-seasons ({info['training_years']}), tested on "
+               f"{info['n_test']} unseen ones ({info['test_years']}). Identical to the Stage 5 model: its "
+               f"test predictions match outputs/tables/test_predictions.csv within "
+               f"{info['max_gap_vs_stage5']:.2f} kg/ha. Ridge penalty: A = {info['alpha']['A']}, "
+               f"B = {info['alpha']['B']}.")
+    m = info["metrics"]
+    cols = st.columns(4)
+    for col, (name, value) in zip(cols, [("RMSE", f"{m['RMSE']:.1f} kg/ha"), ("MAE", f"{m['MAE']:.1f} kg/ha"),
+                                         ("MAPE", f"{m['MAPE_%']:.1f}%"), ("R²", f"{m['R2']:.3f}")]):
+        col.metric(f"Test {name}", value)
+    by_season = pd.DataFrame(info["metrics_by_season"]).T.round(3)
+    by_season["8 in 10 errors between"] = [f"{info['error_range'][s]['p10']:+.0f} and "
+                                          f"{info['error_range'][s]['p90']:+.0f} kg/ha" for s in by_season.index]
+    st.dataframe(by_season, width="stretch")
+    comparison = data.read_table("model_comparison.csv")
+    rule = comparison[comparison["model"] == "Baseline: same as last year"]["RMSE"].iloc[0]
+    st.caption(f"Metrics come from Stage 5 (outputs/tables/model_comparison*.csv). The simple rule 'same as "
+               f"last year' had RMSE {rule:.0f} kg/ha on the same rows; see About the Project for whether "
+               "the difference is real.")
+    st.markdown("**Inputs required by the model, in order**")
+    rows = [{"#": i + 1, "input": f, "meaning": variable_name(f),
+             "lowest seen (2019-2025)": round(lo, 2), "highest seen": round(hi, 2)}
+            for i, (f, (lo, hi)) in enumerate(info["input_ranges"].items())]
+    st.dataframe(rows, hide_index=True, width="stretch")
+    st.caption("Values outside these ranges are accepted but flagged as extrapolation; impossible values "
+               "(e.g. a share above 100% or more rainy days than days in the season) are refused.")
+    history = st.session_state.get("prediction_history", [])
+    flagged = sum(1 for r in history if r["warnings"])
+    st.markdown(f"**Input validation in this session:** {len(history)} predictions, {flagged} with at least "
+                "one value outside the observed range.")
+
+
+def monitoring():
+    st.markdown("**Estimates against actual yields on the test seasons (2024-2025)**")
+    test = data.read_table("test_predictions.csv")
+    column = "Ridge | A. All + last year's yield | separate seasons"
+    fig = go.Figure()
+    for season in ["A", "B"]:
+        part = test[test["season"] == season]
+        fig.add_scatter(x=part[column], y=part["actual"], mode="markers", name=f"Season {season}",
+                        marker=dict(color=charts.SEASON_COLORS[season], size=8, opacity=0.75),
+                        text=part["district"] + " " + part["year"].astype(str),
+                        hovertemplate="%{text}<br>estimate %{x:,.0f} · actual %{y:,.0f} kg/ha<extra></extra>")
+    top = float(max(test[column].max(), test["actual"].max())) * 1.05
+    fig.add_scatter(x=[0, top], y=[0, top], mode="lines", name="Perfect estimate",
+                    line=dict(color="#999", dash="dot"))
+    fig.update_xaxes(title="Model estimate (kg/ha)")
+    fig.update_yaxes(title="Actual yield (kg/ha)")
+    charts.show(charts.style(fig, height=380))
+    errors = pd.DataFrame({"year": test["year"], "season": test["season"],
+                           "error": test["actual"] - test[column]})
+    by_year = errors.groupby(["year", "season"])["error"].agg(
+        mean_error="mean", rmse=lambda e: float(np.sqrt((e ** 2).mean())))
+    st.dataframe(by_year.round(1), width="stretch")
+    worst = by_year["rmse"].idxmax()
+    st.caption(f"Mean error above 0 means the model underestimated. It missed most in Season {worst[1]} "
+               f"{worst[0]} (RMSE {by_year['rmse'].max():.0f} kg/ha).")
+
+    st.markdown("**Compare new actual yields with this session's predictions**")
+    st.caption("Upload a CSV with columns district, year, season, actual_kg_ha (at most 2 MB). It is checked "
+               "and compared in memory only; nothing is stored and the model is not changed.")
+    upload = st.file_uploader("Actual yields (CSV)", type=["csv"])
+    if upload is None:
+        return
+    try:
+        actual = pd.read_csv(io.BytesIO(upload.getvalue()), nrows=5000)
+    except Exception:
+        st.error("The file could not be read as CSV.")
+        return
+    problems = check_upload(actual)
+    if problems:
+        for problem in problems:
+            st.error(problem)
+        return
+    actual = actual.assign(year=actual["year"].astype(int), season=actual["season"].astype(str))
+    history = pd.DataFrame([{"district": r["district"], "year": r["year"], "season": r["season"],
+                             "estimate_kg_ha": r["estimate"], "time": r["time"]}
+                            for r in st.session_state.get("prediction_history", [])])
+    if history.empty:
+        st.info("The file is valid, but there are no predictions in this session to compare with.")
+        return
+    merged = history.merge(actual[["district", "year", "season", "actual_kg_ha"]],
+                           on=["district", "year", "season"])
+    if merged.empty:
+        st.info("No prediction in this session matches a row of the file.")
+        return
+    merged["error_kg_ha"] = merged["actual_kg_ha"] - merged["estimate_kg_ha"]
+    st.dataframe(merged.round(1), hide_index=True, width="stretch")
+    st.metric("Mean absolute error of these predictions", f"{fmt(merged['error_kg_ha'].abs().mean())} kg/ha")
+
+
+def check_upload(actual):
+    """Problems with an uploaded file of actual yields (empty list = valid)."""
+    needed = {"district", "year", "season", "actual_kg_ha"}
+    missing = needed - set(actual.columns)
+    if missing:
+        return [f"Missing columns: {', '.join(sorted(missing))}"]
+    problems = []
+    unknown = set(actual["district"].astype(str)) - set(data.DISTRICT_PROVINCE)
+    if unknown:
+        problems.append(f"Unknown districts: {', '.join(sorted(unknown)[:5])}")
+    if not actual["season"].astype(str).isin(["A", "B"]).all():
+        problems.append("Season must be A or B (Season C is outside the study).")
+    values = pd.to_numeric(actual["actual_kg_ha"], errors="coerce")
+    if values.isna().any() or not values.between(0, 10000).all():
+        problems.append("actual_kg_ha must be numbers between 0 and 10,000.")
+    if not pd.to_numeric(actual["year"], errors="coerce").between(2000, 2100).all():
+        problems.append("year must be a year such as 2026.")
+    return problems
+
+
+def quality():
     title, button = st.columns([4, 1], vertical_alignment="bottom")
     with title:
-        st.title(t("nav_quality"))
         st.caption(t("quality_sub"))
     with button:
         path = data.INTEGRATED_FILE
