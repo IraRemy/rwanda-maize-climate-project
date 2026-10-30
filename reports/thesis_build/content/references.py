@@ -120,4 +120,17 @@ REFERENCES = {
                   "vol. 9, no. 3, pp. 90-95, 2007.",
     "pytest": "H. Krekel et al., \"pytest: helps you write better programs,\" 2004-2026. [Online]. Available: "
               "https://pytest.org/. [Accessed: " + ACCESSED + "].",
+    "streamlit": "Streamlit Inc., \"Streamlit: A faster way to build and share data apps,\" 2019-2026. [Online]. "
+                 "Available: https://streamlit.io/. [Accessed: Oct. 30, 2026].",
+    "plotly": "Plotly Technologies Inc., \"Collaborative data science,\" Montréal, QC, Canada, 2015. [Online]. "
+              "Available: https://plot.ly. [Accessed: Oct. 30, 2026].",
+
+    # --- decision support and explanation
+    "few2006": "S. Few, Information Dashboard Design: The Effective Visual Communication of Data. Sebastopol, "
+               "CA, USA: O'Reilly Media, 2006.",
+    "rose2016": "D. C. Rose et al., \"Decision support tools for agriculture: Towards effective design and "
+                "delivery,\" Agricultural Systems, vol. 149, pp. 165-174, 2016.",
+    "lundberg2017": "S. M. Lundberg and S.-I. Lee, \"A unified approach to interpreting model predictions,\" in "
+                    "Advances in Neural Information Processing Systems 30 (NIPS 2017), Long Beach, CA, USA, 2017, "
+                    "pp. 4765-4774.",
 }

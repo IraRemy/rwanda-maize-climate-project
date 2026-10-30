@@ -42,8 +42,10 @@ CH1 = [
       "into one validated, analysis-ready dataset covering Rwanda's 30 districts. The dataset is then used "
       "to train and evaluate machine-learning models of district maize yield, both for future seasons and "
       "for districts the models have never seen, and to measure how climate and farming practices are "
-      "associated with yield. The work lies at the intersection of data engineering, applied machine "
-      "learning and agricultural statistics."),
+      "associated with yield. In the last part of the project, the validated data and the best evaluated "
+      "model are put to use in a decision-support dashboard, so that government and agricultural officers, "
+      "and farmers themselves, can explore the results and estimate the yield of a coming season. The work "
+      "lies at the intersection of data engineering, applied machine learning and agricultural statistics."),
 
     H2("Problem statement"),
     P("District maize yield data and climate data for Rwanda exist, but they are not ready to be used "
@@ -63,16 +65,18 @@ CH1 = [
     P("The scope of the project is limited to maize, to the 30 districts of Rwanda, to the two main seasons "
       "(A and B) and to the years 2018 to 2025, for which district-level maize tables are available in the "
       "SAS. Climate is described by daily rainfall and daily maximum and minimum temperature averaged over "
-      "each district. The project does not collect new field data and does not build an operational "
-      "forecasting service. Its outcomes are a tested pipeline, a validated integrated dataset and a "
-      "transparent evaluation of what models built on that dataset can and cannot achieve."),
+      "each district. The project does not collect new field data. Its outcomes are a tested pipeline, a "
+      "validated integrated dataset, a transparent evaluation of what models built on that dataset can and "
+      "cannot achieve, and a working prototype dashboard that delivers these results to users. The dashboard "
+      "is a student prototype that runs on a laptop; it is not an operational government service, and it has "
+      "not yet been evaluated with farmers or officers."),
 
     H2("Motivation"),
     P("**Aim:** to implement a reproducible pipeline that integrates agricultural survey and climate data "
       "for Rwanda, and to use it for machine-learning-based estimation of district maize yield."),
 
     H3("Aims and Objective"),
-    P("The aim is broken down into five objectives. Each objective corresponds to a chapter or deliverable "
+    P("The aim is broken down into six objectives. Each objective corresponds to a chapter or deliverable "
       "and is revisited in Chapter 6."),
     B([
         "**Objective 1:** To review the literature on crop yield estimation with machine learning, climate "
@@ -90,6 +94,9 @@ CH1 = [
         "unseen districts (Chapter 5).",
         "**Objective 5:** To interpret the results, measure the association of climate and farming practices "
         "with yield, and recommend future work (Chapters 5 and 6).",
+        "**Objective 6:** To design and implement a decision-support dashboard that uses the validated data and "
+        "the evaluated model, with separate views for government and agricultural officers and for farmers, "
+        "and that shows every estimate with its uncertainty (Chapters 4 and 5).",
     ]),
 
     H3("Research Questions / Hypotheses"),
@@ -127,6 +134,10 @@ CH1 = [
         "**Evidence for policy discussion.** The panel regression shows how, within districts, inorganic "
         "fertilizer use and flowering-stage temperature are associated with maize yield, and the integrated "
         "data expose an unexplained national rise in Season A yields in 2024.",
+        "**A dashboard that puts the results to work.** Rwanda Maize Intelligence offers an open portal for "
+        "farmers in Kinyarwanda, English and French and a signed-in portal for officers. Its predictor uses "
+        "the saved model, which is checked against the evaluated test predictions, and it never shows an "
+        "estimate without the model's measured error range and an explanation.",
     ]),
     P("The work benefits several groups. Students and researchers obtain a documented starting point for "
       "agricultural data science in Rwanda. Analysts at institutions such as NISR or the Ministry of "
@@ -139,10 +150,11 @@ CH1 = [
       "climate in Rwanda, data integration, reproducible research and machine learning for yield "
       "estimation, and compares five closely related studies. Chapter 3 presents the methodology, based on "
       "the CRISP-DM process, together with the requirements, data sources, experimental design, tools and "
-      "evaluation plan. Chapter 4 describes the design and implementation of the pipeline stage by stage. "
-      "Chapter 5 presents the testing and validation strategy and the results of the pipeline, the models "
-      "and the panel regression, and discusses them in the light of the research questions and the "
-      "literature. Chapter 6 concludes the thesis, revisits each objective and recommends future work."),
+      "evaluation plan. Chapter 4 describes the design and implementation of the pipeline stage by stage, "
+      "and then of the dashboard. Chapter 5 presents the testing and validation strategy and the results of "
+      "the pipeline, the models, the panel regression and the dashboard, and discusses them in the light of "
+      "the research questions and the literature. Chapter 6 concludes the thesis, revisits each objective "
+      "and recommends the work planned for the remaining months of my studies and beyond."),
 ]
 
 
@@ -153,7 +165,8 @@ CH2 = [
     P("This chapter situates the project within existing knowledge. Section 2.2 explains the concepts on "
       "which the project builds: the relationship between climate and maize yield, data integration and "
       "data quality, reproducible computational research, the machine-learning methods used, and the "
-      "evaluation of models on data that are ordered in time and grouped by place. Section 2.3 reviews five "
+      "evaluation of models on data that are ordered in time and grouped by place, and the design of "
+      "decision-support dashboards that explain their estimates. Section 2.3 reviews five "
       "studies that address similar problems, compares them and identifies the research gap. Section 2.4 "
       "summarises the lessons that shaped the design of this project."),
 
@@ -259,6 +272,24 @@ CH2 = [
       "coefficients of such a model are associations, not proof of cause and effect, but they are far more "
       "credible than a simple correlation across districts."),
 
+    H3("Decision-support dashboards and explained estimates"),
+    P("A model only helps decisions if people can use and trust its results. Rose et al. reviewed why many "
+      "decision-support tools for agriculture are built but little used, and found that tools succeed when "
+      "they fit the user's own questions and way of working, are easy to use, show where their information "
+      "comes from and admit their limits [@rose2016]. Different users need different views: a ministry "
+      "planner asks where yields are rising or falling, while a farmer asks what to expect from one field."),
+    P("Few describes a dashboard as the most important information needed to reach a goal, arranged on one "
+      "screen so it can be understood at a glance [@few2006]. His design rules, such as showing few charts, "
+      "removing decoration, keeping one meaning per colour and always giving context for a number, guided "
+      "the design of the dashboard in this project. Python libraries such as Streamlit [@streamlit] and "
+      "Plotly [@plotly] make it possible for a data scientist to build such an interactive application "
+      "directly on top of the analysis code."),
+    P("Users also need to know why a model gives a particular estimate. SHAP values split a prediction into "
+      "the contribution of each input [@lundberg2017]. For a linear model such as Ridge regression with "
+      "standardised inputs, these contributions can be computed exactly: each one is the coefficient times "
+      "the input's distance from its training average. This is the explanation shown by the dashboard. Such "
+      "explanations describe how the model behaves; they do not prove that an input causes higher yield."),
+
     H2("Review of Related Work / Existing Solutions"),
     P("Five studies were selected because they address the same combination of problems as this project: "
       "machine-learning yield estimation, the use of climate data, a focus on Africa or Rwanda, and "
@@ -315,9 +346,11 @@ CH2 = [
            "African maize; climate and soil drivers", "Trial plots, not official statistics; out-of-bag only"],
           ["Fankhauser et al. 2025 [@fankhauser2025]", "Gradient boosting on satellite data in Google Earth Engine, Rwanda",
            "10 m maps; Rwanda-specific", "Needs large field campaigns; SAS statistics not used"],
-          ["This project", "Reproducible, validated pipeline (SAS, CHIRPS, ERA5-Land) + Ridge, RF, GB + panel regression",
-           "One-command rebuild; checksums; 23 validation checks; unseen years and districts; bootstrap",
-           "District level only; 480 rows"],
+          ["This project", "Reproducible, validated pipeline (SAS, CHIRPS, ERA5-Land) + Ridge, RF, GB + panel "
+                           "regression + dashboard",
+           "One-command rebuild; checksums; 23 validation checks; unseen years and districts; bootstrap; "
+           "results usable by officers and farmers",
+           "District level only; 480 rows; dashboard not yet tested with users"],
       ],
       widths=[2300, 2450, 2300, 2300]),
 
@@ -336,9 +369,11 @@ CH2 = [
       "statistics that the government publishes every year. No study was found that builds an open, "
       "reproducible and validated pipeline from the SAS workbooks and public climate data to a tested yield "
       "model for Rwanda's districts."),
-    P("This project fills that gap. Its contribution is not a new algorithm but a complete, reproducible path "
-      "from official public data to a rigorously evaluated estimate, which also reports what the data cannot "
-      "explain."),
+    P("Finally, none of the reviewed studies delivers its estimates in a form that officers or farmers could "
+      "use directly, with the uncertainty of each estimate shown. This project fills that gap. Its "
+      "contribution is not a new algorithm but a complete, reproducible path from official public data to a "
+      "rigorously evaluated estimate, which also reports what the data cannot explain, and a dashboard that "
+      "makes the result usable."),
 
     H4("Conceptual and Lexical Analysis"),
     P("The main terms used in this thesis are defined as follows."),
@@ -369,6 +404,7 @@ CH2 = [
       "locations or against simple baselines, and that existing Rwandan work depends on costly satellite and "
       "field campaigns. These lessons shaped the design of this project: the pipeline is fully automated, "
       "validated and verifiable, and the models are evaluated on unseen years and unseen districts against "
-      "simple baselines, with a rolling check and a bootstrap test. The next chapter describes the "
-      "methodology that puts this design into practice."),
+      "simple baselines, with a rolling check and a bootstrap test. The literature on decision support adds "
+      "that results must be presented differently for different users, with their sources and limits, which "
+      "shaped the dashboard. The next chapter describes the methodology that puts this design into practice."),
 ]
