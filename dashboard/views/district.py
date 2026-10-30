@@ -1,13 +1,12 @@
 """
-District profile (officials: district agronomists, RAB and MINAGRI staff).
+District Intelligence (government): one district in depth, and several districts compared.
 
-"How is this district doing, compared with last year and with its neighbours, and what
-should we expect next season?"
+Profile: "How is this district doing, compared with last year and with its neighbours, and
+what should we expect next season?" The next-season outlook uses the evaluated model
+(dashboard/services/model.py). The district is kept in the page link (?district=...).
 
-The next-season outlook uses the trained model (dashboard/model.py). The bordering
-districts are shown side by side, and a short summary can be shared by WhatsApp or SMS.
-The district is kept in the page link (?district=...), so a link to one district can be
-shared.
+Compare: two or more districts side by side: yield, seasons, rainfall, temperature and
+farming practices.
 """
 
 from urllib.parse import quote
@@ -21,7 +20,8 @@ from dashboard.services import data, geo, model
 from dashboard.components.charts import GREY_LIGHT, RED_TEXT, SEASON_COLORS, SEASON_LIGHT
 from dashboard.utils.i18n import province_name, t
 from dashboard.components.controls import change_note, fmt, season_picker, year_picker
-from dashboard.views.predict import season_choices
+from dashboard.components.controls import data_download
+from dashboard.services import analytics as an
 
 TARGET = "maize_yield_kg_ha"
 MEASURE_JUMP = 15                             # national plot share change (points) to flag
@@ -48,6 +48,58 @@ def measure_jumps():
 
 
 def render():
+    profile_tab, compare_tab = st.tabs(["District profile", "Compare districts"])
+    with profile_tab:
+        profile()
+    with compare_tab:
+        compare()
+
+
+def compare():
+    """Two or more districts side by side."""
+    df = data.integrated()
+    districts = sorted(df["district"].unique())
+    first = st.session_state.get("district_choice") or districts[0]
+    chosen = st.multiselect("Districts (2 to 8)", districts, max_selections=8,
+                            default=[first] + [d for d in geo.NEIGHBOURS.get(first, [])][:2])
+    if len(chosen) < 2:
+        st.info("Choose at least two districts.")
+        return
+    part = df[df["district"].isin(chosen)]
+    summary = an.district_summary(part)
+    st.dataframe(summary[["district", "province", "avg_yield", "avg_A", "avg_B", "trend_kg_ha_per_year",
+                          "cv", "avg_rain_mm", "avg_temp_c", "avg_inorganic_pct", "avg_irrigation_pct"]].round(2),
+                 hide_index=True, width="stretch", column_config={
+                     "avg_yield": st.column_config.NumberColumn("Average yield (kg/ha)", format="%.0f"),
+                     "avg_A": st.column_config.NumberColumn("Season A", format="%.0f"),
+                     "avg_B": st.column_config.NumberColumn("Season B", format="%.0f"),
+                     "trend_kg_ha_per_year": st.column_config.NumberColumn("Trend (kg/ha/yr)", format="%+.0f"),
+                     "cv": st.column_config.NumberColumn("Variation (CV)", format="%.2f"),
+                     "avg_rain_mm": st.column_config.NumberColumn("Rain (mm/season)", format="%.0f"),
+                     "avg_temp_c": st.column_config.NumberColumn("Temp (°C)", format="%.1f"),
+                     "avg_inorganic_pct": st.column_config.NumberColumn("Mineral fert. (% plots)", format="%.1f"),
+                     "avg_irrigation_pct": st.column_config.NumberColumn("Irrigation (% farmers)", format="%.1f")})
+    metric = st.radio("Show over time", [TARGET, "rain_total_mm", "tavg_mean_c",
+                                         "inorganic_fertilizer_pct_plots", "irrigation_pct_farmers"],
+                      horizontal=True, format_func=lambda c: {
+                          TARGET: "Yield (kg/ha)", "rain_total_mm": "Rainfall (mm)",
+                          "tavg_mean_c": "Temperature (°C)", "inorganic_fertilizer_pct_plots": "Mineral fertilizer (%)",
+                          "irrigation_pct_farmers": "Irrigation (%)"}[c])
+    left, right = st.columns(2)
+    for col, season in zip([left, right], ["A", "B"]):
+        fig = go.Figure()
+        for district in chosen:
+            rows = part[(part["district"] == district) & (part["season"] == season)].sort_values("year")
+            fig.add_scatter(x=rows["year"], y=rows[metric], mode="lines+markers", name=district)
+        fig.update_layout(title=f"Season {season}")
+        fig.update_xaxes(dtick=1)
+        with col:
+            charts.show(charts.style(fig, height=340))
+    data_download(part[["district", "year", "season", TARGET, "rain_total_mm", "tavg_mean_c",
+                        "inorganic_fertilizer_pct_plots", "irrigation_pct_farmers"]], "district_comparison")
+
+
+def profile():
     df = data.integrated()
     districts = sorted(df["district"].unique())
 
@@ -170,7 +222,7 @@ def weather_rows(df, district, season, row):
 def outlook_panel(district, season):
     """The trained model's estimate for the district's next season of this type, under a dry,
     normal and wet season, with production in tonnes at the latest harvested area."""
-    year = max(y for s, y in season_choices()[0] if s == season)
+    year = max(y for s, y in model.target_seasons()[0] if s == season)
     inputs, last_year = model.defaults(district, season, year)
     error = model.typical_error(season)
     area = float(np.exp(inputs["log_harvested_area"]))
