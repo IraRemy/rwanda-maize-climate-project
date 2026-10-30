@@ -115,18 +115,21 @@ def heatmap(matrix, labels, title=None):
     return style(fig, height=110 + 34 * len(labels), legend=False)
 
 
-def gauge(value, low, high, marks, title):
-    """Yield gauge from 0 to the highest yield in the data; marks = {label: value}."""
-    top = max(high, value) * 1.05
+def gauge(value, low, high, marks):
+    """Yield gauge from 0 to above the highest yield in the data; marks = {label: value}.
+    The explanation goes in a caption under the chart, not in the chart, so it cannot overlap."""
+    top = max(high, value) * 1.1
     fig = go.Figure(go.Indicator(
         mode="gauge+number", value=value, number=dict(suffix=" kg/ha", valueformat=",.0f",
-                                                      font=dict(size=34, color=GREEN)),
-        title=dict(text=title, font=dict(size=14, color=INK_SOFT)),
-        gauge=dict(axis=dict(range=[0, top], tickformat=",.0f"), bar=dict(color=GREEN, thickness=0.28),
+                                                      font=dict(size=30, color=GREEN)),
+        gauge=dict(axis=dict(range=[0, top], tickformat=",.0f", nticks=5),
+                   bar=dict(color=GREEN, thickness=0.28),
                    steps=[dict(range=[low, high], color="#e6efdf")],
                    threshold=dict(line=dict(color=GOLD, width=4), thickness=0.85,
                                   value=list(marks.values())[0]))))
-    return style(fig, height=250, legend=False)
+    fig = style(fig, height=230, legend=False)
+    fig.update_layout(margin=dict(l=36, r=36, t=24, b=0))   # room for the end labels
+    return fig
 
 
 def kpi(label, value, note="", note_color=None, flag=None, help_text=None):

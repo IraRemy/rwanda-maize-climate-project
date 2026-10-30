@@ -14,5 +14,8 @@ backgroundColor = "#ffffff"
 headless = true
 maxUploadSize = 2
 
+[client]
+toolbarMode = "minimal"
+
 [browser]
 gatherUsageStats = false

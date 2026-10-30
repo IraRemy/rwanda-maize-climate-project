@@ -38,7 +38,7 @@ def render():
     cols = st.columns(3)
     for col, level in zip(cols, ["High", "Moderate", "Low"]):
         with col:
-            charts.kpi(f"{level} category", f"{counts.get(level, 0)} districts",
+            charts.kpi(f"{level} category", f"{counts.get(level, 0)} district" + ("" if counts.get(level, 0) == 1 else "s"),
                        ", ".join(table[table["category"] == level]["district"].head(6)) or "-",
                        note_color=RISK_COLORS[level])
 

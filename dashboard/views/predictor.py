@@ -329,10 +329,12 @@ def show_result(r, full):
                          "probablement entre {low} et {high} kg/ha", low=fmt(r["low"]), high=fmt(r["high"]))
                     + "</div>", unsafe_allow_html=True)
         charts.show(charts.gauge(value, r["district_min"], r["district_max"],
-                                 {"district average": r["district_avg"]},
-                                 tx("Gold line: district average · shaded: district's lowest to highest",
-                                    "Umurongo w'umuhondo: impuzandengo y'akarere",
-                                    "Ligne dorée : moyenne du district")), key="gauge")
+                                 {"district average": r["district_avg"]}), key="gauge")
+        st.caption(tx("Gold line: the district's average. Shaded band: its lowest to highest yield, 2018-2025.",
+                      "Umurongo w'umuhondo: impuzandengo y'akarere. Igice cy'icyatsi: umusaruro wako muto "
+                      "n'uwo hejuru, 2018-2025.",
+                      "Ligne dorée : moyenne du district. Bande : son rendement le plus bas et le plus haut, "
+                      "2018-2025."))
         words = {"below": tx("below", "munsi ya", "en dessous de"), "close": tx("close to", "hafi ya", "proche de"),
                  "above": tx("above", "hejuru ya", "au-dessus de")}
         st.markdown(tx("Based on the conditions entered, the model estimates **{value} kg per hectare**. This "
