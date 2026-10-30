@@ -183,7 +183,7 @@ def result_panel(district, season, year, inputs, reference, hectares, last_year,
         st.caption(t("weather_spread", spread=fmt(spread), error=fmt(error)))
 
     with st.container(border=True):
-        st.caption(t("estimate_note", years=model.bundle()["years"], error=fmt(error)))
+        st.caption(t("estimate_note", years=model.bundle()["training_years"], error=fmt(error)))
         text = t("predict_share", district=district, season=season, year=year, value=fmt(value),
                  low=fmt(low), high=fmt(high), kg=fmt(value * hectares))
         st.code(text, language=None, wrap_lines=True)
