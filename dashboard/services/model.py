@@ -1,15 +1,17 @@
 """
-Maize yield estimates for new seasons with the trained model (src/models/final_model.py).
+Model inference for the dashboard: the evaluated model saved by src/models/final_model.py.
 
-The model estimates a district's average yield (kg/ha) for one season from the same 13
-inputs it was trained on. The dashboard fills them with the district's latest survey
-values and its usual weather, and the user changes what they want to test.
+Every estimate goes through the model's own sklearn pipeline (median imputer -> scaler ->
+Ridge, one per season), with the 13 inputs in the order used in training. Nothing here
+retrains the model; if the saved file is missing, the same Stage 5 code rebuilds it once
+(checked against the Stage 5 test predictions) and the dashboard says so.
 """
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 
+from dashboard.config import MODEL_FILE
 from dashboard.services import data
 from src.features.build_features import FEATURES
 from src.models import final_model
@@ -23,31 +25,64 @@ DRY_SIDE = {"rainy_days": -1, "max_dry_spell_days": 1, "tmax_mean_c": 1,
             "rain_flowering_mm": -1, "dry_spell_flowering_days": 1, "tmax_flowering_c": 1}
 # A dry outlook takes the district's drier seasons (20th percentile), a wet one its wetter ones.
 OUTLOOKS = {"dry": 0.2, "normal": 0.5, "wet": 0.8}
+SEASON_DAYS = {"A": 182, "B": 122}
+# Values that are physically impossible are refused; values outside what the model has
+# seen are allowed but flagged.
+HARD_LIMITS = {
+    "inorganic_fertilizer_pct_plots": (0, 100), "organic_fertilizer_pct_plots": (0, 100),
+    "irrigation_pct_farmers": (0, 100), "tmax_mean_c": (5, 40), "tmax_flowering_c": (5, 40),
+    "rain_flowering_mm": (0, 2000), "yield_last_year": (0, 10000),
+}
+COMPARE_BAND = 0.10       # within ±10% of the district average counts as "close to average"
 
 
-def _model_ready():
-    return data.read_dataset(data.MODEL_READY_FILE.name)
+# =============================================================================
+# 1. THE MODEL
+# =============================================================================
 
-
-@st.cache_resource(show_spinner=False)
+@st.cache_resource(show_spinner="Loading the model...")
 def _bundle(_stamp):
-    """The saved model if it is newer than the data, else the same model trained now."""
-    model_file = final_model.MODEL_FILE
-    if model_file.exists() and model_file.stat().st_mtime >= data.MODEL_READY_FILE.stat().st_mtime:
+    if MODEL_FILE.exists():
         import joblib
-        return joblib.load(model_file)
-    bundle = final_model.train(_model_ready())
-    bundle["test_rmse"] = final_model.test_error()
+        bundle = joblib.load(MODEL_FILE)
+        bundle["source"] = "saved"
+        return bundle
+    bundle = final_model.build()
+    bundle["source"] = "rebuilt"
     return bundle
 
 
 def bundle():
-    return _bundle(data.MODEL_READY_FILE.stat().st_mtime)
+    return _bundle(MODEL_FILE.stat().st_mtime if MODEL_FILE.exists() else 0)
+
+
+def info():
+    """Model name, version, years and metrics, for display."""
+    b = bundle()
+    return {k: b[k] for k in ["name", "version", "training_years", "test_years", "n_train",
+                              "n_test", "metrics", "metrics_by_season", "error_range",
+                              "input_ranges", "alpha", "sklearn_version", "created", "source",
+                              "max_gap_vs_stage5"]}
 
 
 def typical_error(season):
-    """Test RMSE of the model for the season (kg/ha): the usual size of its mistakes."""
-    return float(bundle()["test_rmse"].get(season, np.nan))
+    """Test RMSE of the model for the season (kg/ha), from Stage 5."""
+    return bundle()["metrics_by_season"][season]["RMSE"]
+
+
+def error_range(season, value):
+    """(low, high): the estimate shifted by the model's 10th and 90th percentile test errors.
+    8 in 10 of its test seasons fell inside this range."""
+    r = bundle()["error_range"][season]
+    return max(value + r["p10"], 0.0), value + r["p90"]
+
+
+# =============================================================================
+# 2. INPUTS
+# =============================================================================
+
+def _model_ready():
+    return data.read_dataset(data.MODEL_READY_FILE.name)
 
 
 def history(district, season):
@@ -59,6 +94,11 @@ def latest_year():
     return int(_model_ready()["year"].max())
 
 
+def first_year():
+    rows = _model_ready()
+    return int((rows["year"] - rows["year_trend"]).iloc[0])
+
+
 def outlook(district, season, kind):
     """Weather inputs for a dry, normal or wet season, from the district's own 2018-2025 seasons."""
     past = history(district, season)
@@ -67,35 +107,100 @@ def outlook(district, season, kind):
 
 
 def defaults(district, season, year):
-    """Inputs for a season: the district's latest survey values and normal weather.
+    """Inputs for a season: the district's latest survey values and its usual weather.
     Last year's yield is the latest known yield of the same season."""
     past = history(district, season)
     last = past.iloc[-1]
-    first_year = int(last["year"] - last["year_trend"])
     inputs = {f: float(last[f]) for f in FEATURES}
     inputs.update(outlook(district, season, "normal"))
-    inputs.update(year_trend=year - first_year, is_season_B=int(season == "B"),
+    inputs.update(year_trend=float(year - first_year()), is_season_B=float(season == "B"),
                   yield_last_year=float(last["maize_yield_kg_ha"]))
     return inputs, int(last["year"])
 
 
+def validate(season, inputs):
+    """(errors, warnings). Errors: missing or impossible values, the estimate is refused.
+    Warnings: values outside the range of the 2019-2025 data the model was trained and
+    tested on, so the estimate is an extrapolation."""
+    errors, warnings = [], []
+    limits = dict(HARD_LIMITS, rainy_days=(0, SEASON_DAYS[season]),
+                  max_dry_spell_days=(0, SEASON_DAYS[season]),
+                  dry_spell_flowering_days=(0, SEASON_DAYS[season]))
+    for feature in FEATURES:
+        value = inputs.get(feature)
+        if value is None or not np.isfinite(value):
+            errors.append((feature, "missing"))
+            continue
+        low, high = limits.get(feature, (-np.inf, np.inf))
+        if not low <= value <= high:
+            errors.append((feature, "impossible"))
+            continue
+        seen_low, seen_high = bundle()["input_ranges"][feature]
+        if not seen_low <= value <= seen_high:
+            span = seen_high - seen_low or 1
+            far = value < seen_low - 0.25 * span or value > seen_high + 0.25 * span
+            warnings.append((feature, "far" if far else "outside", seen_low, seen_high))
+    return errors, warnings
+
+
+# =============================================================================
+# 3. ESTIMATES AND EXPLANATIONS
+# =============================================================================
+
 def estimate(season, inputs):
-    """Estimated yield (kg/ha) for one set of inputs, or for a table of them."""
+    """Estimated yield (kg/ha) for one set of inputs (dict), or for a table of them."""
     rows = pd.DataFrame([inputs] if isinstance(inputs, dict) else inputs).copy()
     rows["season"] = season
-    values = final_model.predict(bundle(), rows)
+    values = final_model.predict(bundle(), rows[FEATURES + ["season"]])
     return float(values[0]) if isinstance(inputs, dict) else values
 
 
+def explain(season, inputs):
+    """Exact contribution of every input to the estimate (kg/ha), for this linear model:
+    estimate = baseline + sum of contributions, where the baseline is the estimate for
+    the average training season and each contribution is coefficient x standardized
+    distance from the training average. (For a linear model this equals SHAP values.)"""
+    pipeline = bundle()["models"][season]
+    scaler, ridge = pipeline.named_steps["scale"], pipeline.named_steps["model"]
+    x = pipeline.named_steps["impute"].transform(pd.DataFrame([inputs])[FEATURES])[0]
+    parts = ridge.coef_ * (x - scaler.mean_) / scaler.scale_
+    baseline = float(ridge.intercept_)
+    return baseline, dict(zip(FEATURES, parts.astype(float)))
+
+
+def importance(season):
+    """How strongly the model's estimate moves with one standard deviation of each input
+    (absolute standardized coefficient, kg/ha), largest first."""
+    ridge = bundle()["models"][season].named_steps["model"]
+    return pd.Series(np.abs(ridge.coef_), index=FEATURES).sort_values(ascending=False)
+
+
 def contributions(season, inputs, reference):
-    """How much each changed input moved the estimate away from the reference inputs.
-    Exact for a linear model: change one input at a time."""
+    """How much each changed input moved the estimate away from the reference inputs."""
     base = estimate(season, reference)
     moved = {}
     for feature in FEATURES:
         if not np.isclose(inputs[feature], reference[feature]):
             moved[feature] = estimate(season, {**reference, feature: inputs[feature]}) - base
     return moved
+
+
+def compare(value, reference):
+    """'below', 'close' or 'above' a reference yield (±10% band)."""
+    if value < reference * (1 - COMPARE_BAND):
+        return "below"
+    if value > reference * (1 + COMPARE_BAND):
+        return "above"
+    return "close"
+
+
+def sweep(season, inputs, feature, points=25):
+    """The estimate as one input moves across the range seen in the data (others fixed):
+    the model's partial dependence for this district and season."""
+    low, high = bundle()["input_ranges"][feature]
+    grid = np.linspace(low, high, points)
+    rows = pd.DataFrame([{**inputs, feature: v} for v in grid])
+    return grid, estimate(season, rows)
 
 
 def all_districts(season, year, kind="normal", changes=None):
